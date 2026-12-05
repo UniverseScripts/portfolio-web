@@ -40,18 +40,18 @@ html = html.replace(/<li>([\s\S]*?)(?=<li>|<\/ul>)/g, (m, c) => `<li>${c.replace
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Yoshio Nomura — CV</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
 <style>
-@page { size: A4; margin: 11mm 14mm 11mm 14mm; }
+@page { size: A4; margin: 10mm 13mm 10mm 13mm; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 9.2pt/1.4 Inter, system-ui, sans-serif; color: #15191e; letter-spacing: -0.005em; }
+body { margin: 0; font: 8.9pt/1.34 Inter, system-ui, sans-serif; color: #15191e; letter-spacing: -0.005em; }
 a { color: #0b5566; text-decoration: none; }
-h1 { font: 400 24pt/1.1 "DM Sans", Inter, sans-serif; margin: 0 0 4pt; letter-spacing: -0.02em; }
-h2 { font: 500 11.5pt/1.2 "DM Sans", Inter, sans-serif; margin: 10pt 0 4pt; padding-bottom: 2pt; border-bottom: 0.6pt solid #c9ced3; break-after: avoid; }
+h1 { font: 400 20pt/1.1 "DM Sans", Inter, sans-serif; margin: 0 0 4pt; letter-spacing: -0.02em; }
+h2 { font: 500 11.5pt/1.2 "DM Sans", Inter, sans-serif; margin: 7pt 0 3pt; padding-bottom: 1.5pt; border-bottom: 0.6pt solid #c9ced3; break-after: avoid; }
 p { margin: 0 0 3pt; }
 h1 + p, h1 + p + p { color: #434c55; }
 strong { font-weight: 600; }
 em { color: #434c55; font-style: normal; }
-ul { margin: 2pt 0 6pt; padding-left: 12pt; }
-li { margin: 0 0 1.5pt; }
+ul { margin: 1pt 0 4pt; padding-left: 12pt; }
+li { margin: 0 0 0.5pt; }
 code { font: 500 8.6pt "IBM Plex Mono", monospace; }
 p, li { break-inside: avoid; }
 </style></head><body>

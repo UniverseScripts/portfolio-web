@@ -10,7 +10,9 @@ export type ProjectIdentifier =
   | "llmops"
   | "ignis"
   | "lantern"
-  | "alodi";
+  | "alodi"
+  | "diola"
+  | "weat";
 export type CertificationIdentifier =
   | "nvidia-ai-open-hackathon"
   | "vercel-nextjs-approuter"
@@ -67,6 +69,10 @@ export interface ProjectSchema {
   repoUrl?: string;
   /** A working demo that loads in a browser today. Only projects with one may get a showcase. */
   demoUrl?: string;
+  /** A public site whose app needs a login. Linked, but never counted as a working demo. */
+  siteUrl?: string;
+  /** The project's own film: a poster on the page, and at most a labelled link out (§11.28). */
+  film?: ProjectFilm;
   /** Built by the three people who are Pyrium (truth file §11.25.1). Renders the red dot. */
   pyriumTeam?: true;
   stack: string[];
@@ -81,6 +87,22 @@ export interface ProjectSchema {
   summary: string;
   architectureDetail: string;
 }
+
+/**
+ * A project's own film (truth file §11.28). Films are linked out, never embedded: the films made
+ * for Pyrium's entries narrate demo and simulated figures, which rule 3 keeps off this site. So
+ * the poster always shows, and a link exists only with a label that says the data is simulated —
+ * the label's type makes a link without "simulated data" a compile error, not a review miss.
+ * The poster is the project's own brand still; its colours never become site tokens (rule 11).
+ */
+export type ProjectFilm = {
+  /** Path under /static/projects/<id>/. */
+  poster: string;
+  posterAlt: string;
+} & (
+  | { url?: undefined; label?: undefined }
+  | { url: string; label: `${string}simulated data${string}` }
+);
 
 /**
  * One line of a narrated showcase. A line that states a figure must name the `Metric` it

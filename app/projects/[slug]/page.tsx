@@ -6,6 +6,7 @@ import Link from "next/link";
 import { projectGroups } from "@/content/projects/groups";
 import { MetricTable } from "@/components/ui/MetricTable";
 import { ProductCTA } from "@/components/ui/ProductCTA";
+import { ProjectFilm } from "@/components/ui/ProjectFilm";
 import { PulsemindFlow } from "@/components/visualizations/PulsemindFlow";
 
 // Product CTA data — co-located with routing to keep slug-to-product mapping explicit
@@ -74,6 +75,9 @@ export default async function ProjectPage({ params }: PageProps) {
     ...(project.demoUrl
       ? [["Demo", <a key="demo" href={project.demoUrl}>{project.demoUrl.replace("https://", "")}</a>] as [string, React.ReactNode]]
       : []),
+    ...(project.siteUrl
+      ? [["Site", <a key="site" href={project.siteUrl}>{project.siteUrl.replace("https://", "")}</a>] as [string, React.ReactNode]]
+      : []),
     ...(project.repoUrl
       ? [["Source", <a key="repo" href={project.repoUrl}>{project.repoUrl.replace("https://github.com/", "")}</a>] as [string, React.ReactNode]]
       : []),
@@ -122,6 +126,8 @@ export default async function ProjectPage({ params }: PageProps) {
             <h2 id="what-heading" className={h2}>What it is</h2>
             <p className="m-0 max-w-[66ch] text-[17px]">{project.summary}</p>
           </section>
+
+          {project.film && <ProjectFilm film={project.film} title={project.title} />}
 
           {/*
             "Evaluation" holds measurements only — never targets (truth file §9.6). The

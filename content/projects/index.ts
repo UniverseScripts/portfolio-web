@@ -10,6 +10,8 @@ import { llmops } from "./llmops";
 import { ignis } from "./ignis";
 import { lantern } from "./lantern";
 import { alodi } from "./alodi";
+import { diola } from "./diola";
+import { weat } from "./weat";
 import { ProjectSchema, ProjectIdentifier } from "../types";
 
 /**
@@ -26,6 +28,8 @@ const registry = {
   develarper,
   lantern,
   alodi,
+  diola,
+  weat,
   architecturelab,
   weatherise,
   "local-rag-api": localRagApiProject,

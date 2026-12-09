@@ -9,9 +9,15 @@ import type { EffortRow, EvidenceImage, LearningGoals, NextGoal } from "./types"
  * things planned, not done. This file is the only one the retracted-string guard exempts for
  * those two terms (CLAUDE.md, Q34).
  *
- * Statuses (Yoshio, 9 Dec): Goal 3 step 2 is done by his decision; GitHub shows the pull
- * requests, the CI and the tag, so those are all this page cites. Goal 2 step 2 is not done:
- * the Pulsemind gate predates the plan.
+ * Statuses (Yoshio, 9 Dec): Goal 3 step 2 is done by his decision; the page cites what GitHub
+ * shows (the pull requests, the CI, the tag, and the regional-codex ruleset, active since 13 Sep
+ * and never modified per the rulesets API), and states that the hackathon repository's main was
+ * unprotected and had no approving reviews. Goal 2 step 2 is not done:
+ * the Pulsemind gate predates the plan. Goal 2 step 5 is done (Yoshio, 9 Dec; handoff amendment 1):
+ * regional-codex ran CodeQL, pip-audit --strict and Dependabot, and in the period it flagged
+ * advisories that Yoshio fixed on 6 and 25 Oct. Its files were removed on 29 Oct, so the notes
+ * use the past tense and link the tree at 25 Oct. Its pull requests have no reviews and no
+ * Codex comments (source-read 9 Dec), so no note claims automated review.
  *
  * Alodi: Tuong's working repository is private as of 9 Dec, so its pull-request list and tag
  * cannot be linked; the note states what GitHub showed when it was read that day. The public
@@ -20,6 +26,9 @@ import type { EffortRow, EvidenceImage, LearningGoals, NextGoal } from "./types"
  */
 
 const ALODI_PUBLIC = "https://github.com/BennedictQuanTon/Alodi-Regional-Codex-Hackathon-2026";
+const REGIONAL_CODEX = "https://github.com/UniverseScripts/regional-codex";
+/** The last commit before the files were removed (29 Oct). */
+const RC_25_OCT = "6e44b3f573a8360bcf0ae877aadeb7e2da778069";
 
 export const plan = {
   submitted: "30 September 2026",
@@ -130,7 +139,13 @@ const goalsData = [
         planned: "CI gate: pip-audit + Trivy image scan fail on HIGH/CRITICAL; Dependabot enabled",
         due: "22 Nov",
         plannedHours: 8,
-        status: "not-done",
+        status: "done",
+        note: "Done in my regional-codex repository: a Security workflow ran CodeQL and pip-audit in strict mode and failed on any known vulnerability, and Dependabot was enabled. I set it up on 13 September; through October it flagged vulnerable dependencies, and I fixed them on 6 and 25 October. There is no Trivy image scan: the repository built no container images.",
+        evidence: [
+          { label: "regional-codex at 25 Oct", href: `${REGIONAL_CODEX}/tree/${RC_25_OCT}`, kind: "external" },
+          { label: "My fix, 6 Oct", href: `${REGIONAL_CODEX}/commit/70ee2a580d67e36e176830d2b89e9859184b3565`, kind: "external" },
+          { label: "My fix, 25 Oct", href: `${REGIONAL_CODEX}/commit/8c968bef121cb4c94b548077e92e6e711286fc58`, kind: "external" },
+        ],
       },
     ],
     instead: [
@@ -168,8 +183,9 @@ const goalsData = [
         due: "1 Nov",
         plannedHours: 8,
         status: "done",
-        note: "Team of four; I was team lead and presenter. In the team’s working repository, 16 pull requests were merged, 9 of them on the day, the CI checks came in my pull request #2, and the submission was tagged hackathon-submission. The public repository carries the same history to 2 November, including my CI workflow. 3rd Place.",
+        note: "Team of four; I was team lead and presenter. I prepared the workflow in my regional-codex repository: a main-protection ruleset (pull requests only, a required ci-ok check, linear history) and CI. The hackathon forbade code written before the event, so the team built in a fresh repository: 16 pull requests were merged there, 9 of them on the day, the CI checks came in my pull request #2, and the submission was tagged hackathon-submission. That repository’s main was not protected, and no pull request had an approving review. The public copy carries its history to 2 November, including my CI workflow. 3rd Place.",
         evidence: [
+          { label: "My main-protection ruleset", href: `${REGIONAL_CODEX}/blob/${RC_25_OCT}/.github/rulesets/main.json`, kind: "external" },
           { label: "Alodi", href: "/projects/alodi/", kind: "project" },
           { label: "Public repository", href: ALODI_PUBLIC, kind: "external" },
           { label: "My CI workflow commit", href: `${ALODI_PUBLIC}/commit/938a5a92de1a24c4b412770cc56b4d25a3e66fa7`, kind: "external" },

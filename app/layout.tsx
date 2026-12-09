@@ -41,6 +41,9 @@ export const metadata: Metadata = {
     title: "Yoshio Nomura",
     description,
   },
+  // The UTS 43030 subject deployment (branch `subject/43030`) is a second copy of the site, so it
+  // stays out of search; the main site keeps its own indexing (Yoshio, 9 Dec, Q34).
+  robots: { index: false, follow: false },
 };
 
 const nav = [
@@ -88,6 +91,10 @@ export default function RootLayout({
               ))}
             </nav>
             <span className="flex items-center gap-4 text-[14.5px]">
+              {/* Branch subject/43030 only: shown at every width, because a marker may be on a phone. */}
+              <Link href="/learning/" className="text-ink-2 no-underline hover:text-cond">
+                Learning
+              </Link>
               <a href="https://github.com/UniverseScripts" className="hidden text-ink-2 no-underline hover:text-cond sm:inline">
                 GitHub
               </a>

@@ -167,3 +167,76 @@ export interface CertificationSchema {
   note?: string;
   verificationUrl?: string;
 }
+
+/*
+ * The /learning/ record for UTS 43030 Assessment Task 3 (truth file §11.29). Branch
+ * `subject/43030` only. The plan has exactly four goals of exactly five steps, numbered in
+ * order: tuples of literal-numbered entries, so a missing, extra or misnumbered step is a
+ * compile error. A status outside the union is a compile error. Hours are effort, never a
+ * `Metric`, and an effort row without its basis is a claim rather than a record, so `basis`
+ * is required for the same reason `Metric.condition` is.
+ */
+export type StepStatus = "done" | "partial" | "not-done";
+
+export interface EvidenceLink {
+  label: string;
+  href: string;
+  kind: "credential" | "project" | "image" | "external";
+}
+
+export interface LearningStep<N extends 1 | 2 | 3 | 4 | 5 = 1 | 2 | 3 | 4 | 5> {
+  n: N;
+  /** Verbatim from the submitted plan (Assessment Task 1). */
+  planned: string;
+  due: string;
+  plannedHours: number;
+  status: StepStatus;
+  evidence?: EvidenceLink[];
+  note?: string;
+}
+
+export interface LearningGoal<G extends 1 | 2 | 3 | 4 = 1 | 2 | 3 | 4> {
+  id: G;
+  title: string;
+  plannedHours: number;
+  /** The plan's target, stated as planned. Never rendered as reached. */
+  target: string;
+  steps: [LearningStep<1>, LearningStep<2>, LearningStep<3>, LearningStep<4>, LearningStep<5>];
+  instead: { text: string; links?: EvidenceLink[] }[];
+}
+
+export type LearningGoals = [LearningGoal<1>, LearningGoal<2>, LearningGoal<3>, LearningGoal<4>];
+
+export interface EffortRow {
+  activity: string;
+  goals: string;
+  hours: number;
+  basis: string;
+  /** An hour figure still waiting on Yoshio. Rendered as pending; check-built fails while any is set. */
+  provisional?: true;
+}
+
+export interface EvidenceImage {
+  /** Also the anchor: /learning/#evidence-<id>. */
+  id: string;
+  src: string;
+  width: number;
+  height: number;
+  title: string;
+  issuer: string;
+  date: string;
+  alt: string;
+  caption?: string;
+  badge?: { src: string; alt: string };
+  goal?: 1 | 2 | 3 | 4;
+  links?: EvidenceLink[];
+  /** The issuer's own verification page, or nothing (rule 7). */
+  verifyUrl?: string;
+}
+
+export interface NextGoal {
+  goal: string;
+  output: string;
+  due: string;
+  linksTo: string;
+}

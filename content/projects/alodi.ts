@@ -16,7 +16,7 @@ export const alodi: ProjectSchema = {
   period: "October 2026",
   venue: "Sea × OpenAI Regional Codex Hackathon – Vietnam · Shopee, Ho Chi Minh City",
   result: "3rd Place — USD 5,000 in OpenAI API credits (shared team pool) and 1 year of ChatGPT Pro (the USD 200/month plan) per member",
-  repoUrl: "https://github.com/khanhtuongnakitomo/TeamDevelarper_Alodi_RegionalCodexHackathon",
+  repoUrl: "https://github.com/BennedictQuanTon/Alodi-Regional-Codex-Hackathon-2026",
   demoUrl: "https://alodi-ai-system.vercel.app/demo",
   pyriumTeam: true,
   stack: ["Python", "FastAPI", "SQLAlchemy", "SQLite", "OpenAI GPT-Live-1", "GPT-6.1 Terra", "GPT Transcribe", "Next.js", "React 19"],

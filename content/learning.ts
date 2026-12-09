@@ -13,9 +13,13 @@ import type { EffortRow, EvidenceImage, LearningGoals, NextGoal } from "./types"
  * requests, the CI and the tag, so those are all this page cites. Goal 2 step 2 is not done:
  * the Pulsemind gate predates the plan.
  *
- * The Alodi repository is private as of 9 Dec (gh api), so the pull-request list and the tag
- * cannot be linked; the note states what GitHub showed when it was read that day.
+ * Alodi: Tuong's working repository is private as of 9 Dec, so its pull-request list and tag
+ * cannot be linked; the note states what GitHub showed when it was read that day. The public
+ * repository is Quan Ton's (Yoshio, 9 Dec; truth file §11.29). It shares the history to 2 Nov,
+ * but pull requests and tags stay with the repository they were made in.
  */
+
+const ALODI_PUBLIC = "https://github.com/BennedictQuanTon/Alodi-Regional-Codex-Hackathon-2026";
 
 export const plan = {
   submitted: "30 September 2026",
@@ -164,9 +168,11 @@ const goalsData = [
         due: "1 Nov",
         plannedHours: 8,
         status: "done",
-        note: "Team of four; I was team lead and presenter. 16 pull requests merged, 9 of them on the day; the CI checks came in my pull request #2; the submission is tagged hackathon-submission. 3rd Place.",
+        note: "Team of four; I was team lead and presenter. In the team’s working repository, 16 pull requests were merged, 9 of them on the day, the CI checks came in my pull request #2, and the submission was tagged hackathon-submission. The public repository carries the same history to 2 November, including my CI workflow. 3rd Place.",
         evidence: [
           { label: "Alodi", href: "/projects/alodi/", kind: "project" },
+          { label: "Public repository", href: ALODI_PUBLIC, kind: "external" },
+          { label: "My CI workflow commit", href: `${ALODI_PUBLIC}/commit/938a5a92de1a24c4b412770cc56b4d25a3e66fa7`, kind: "external" },
         ],
       },
       {

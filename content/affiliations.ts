@@ -11,6 +11,6 @@ export const pyrium = {
   period: "October 2026 – present",
   status: "Brand in development, not incorporated",
   description: "A three-person brand building private, cost-aware agentic AI.",
-  url: "https://pyrium-private-ai.vercel.app",
+  url: "https://pyriumai.vercel.app",
   members: ["Long Quan (Bennedict) Ton", "Huynh Khanh Tuong"],
 } satisfies AffiliationSchema;

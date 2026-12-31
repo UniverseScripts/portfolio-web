@@ -38,6 +38,11 @@ export const sources: Source[] = [
     url: "https://github.com/BennedictQuanTon/The-Lantern-AssemblyAI-Voice-Agent-Hackathon",
   },
   {
+    label: "LexVi",
+    detail: "comparison with plain retrieval, in the project README, 4 Nov 2026",
+    url: "https://github.com/EigenKai/lexvi#lexvi-vs-plain-rag",
+  },
+  {
     label: "Roomie",
     detail: "users and latency are Yoshio's own account; the repository records neither",
     url: "https://github.com/UniverseScripts/gdgoc-hackaphobia-roomie",

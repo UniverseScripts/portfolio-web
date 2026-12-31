@@ -12,6 +12,8 @@ import { lantern } from "./lantern";
 import { alodi } from "./alodi";
 import { diola } from "./diola";
 import { weat } from "./weat";
+import { lexvi } from "./lexvi";
+import { shiftlock } from "./shiftlock";
 import { ProjectSchema, ProjectIdentifier } from "../types";
 
 /**
@@ -30,9 +32,11 @@ const registry = {
   alodi,
   diola,
   weat,
+  lexvi,
   architecturelab,
   weatherise,
   "local-rag-api": localRagApiProject,
+  shiftlock,
   ignis,
   "agentrisk-daas": agentriskDaas,
   llmops,

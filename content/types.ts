@@ -12,7 +12,9 @@ export type ProjectIdentifier =
   | "lantern"
   | "alodi"
   | "diola"
-  | "weat";
+  | "weat"
+  | "lexvi"
+  | "shiftlock";
 export type CertificationIdentifier =
   | "nvidia-ai-open-hackathon"
   | "vercel-nextjs-approuter"

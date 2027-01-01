@@ -44,7 +44,7 @@ export const sources: Source[] = [
   },
   {
     label: "Roomie",
-    detail: "users and latency are Yoshio's own account; the repository records neither",
+    detail: "users and latency are Yoshio’s own account; the repository records neither",
     url: "https://github.com/UniverseScripts/gdgoc-hackaphobia-roomie",
   },
   {

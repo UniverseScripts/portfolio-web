@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DM_Sans, IBM_Plex_Mono, Inter } from "next/font/google";
+import { EMAIL } from "@/content/contact";
 import { sources } from "@/content/sources";
 import "./globals.css";
 
@@ -49,8 +50,6 @@ const nav = [
   { label: "Experience", href: "/#experience" },
   { label: "Credentials", href: "/#credentials" },
 ];
-
-const EMAIL = "yoshio.nomura@student.uts.edu.au";
 
 const channels = [
   { label: "GitHub", href: "https://github.com/UniverseScripts" },

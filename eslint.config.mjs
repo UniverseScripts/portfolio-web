@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Design sketches, kept for reference and not part of the site.
+      "design/**",
       // Standalone CommonJS maintenance script, run by hand and not part of the
       // app source or the build. package.json declares no "type": "module", so
       // require() is correct there; next/typescript's no-require-imports rule is

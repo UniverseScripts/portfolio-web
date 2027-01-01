@@ -182,6 +182,7 @@ export function Showcase({ film, total, transcript, hasAudio, children }: Showca
             controls
             autoPlay={autoplayFallback}
             clickToPlay
+            initialVolume={1} // without it the player would save the visitor's volume in their browser
             acknowledgeRemotionLicense
             style={{ width: "100%" }}
           />

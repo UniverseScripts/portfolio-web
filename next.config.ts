@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  // Next 16 would otherwise write an AGENTS.md into this public repository on every `next dev`.
+  // Two settings write it, so both are off.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     unoptimized: true,
   },

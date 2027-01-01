@@ -16,7 +16,9 @@ export interface FilmFigure {
   condition: string;
 }
 
-export interface ThesisFilmProps {
+// A type, not an interface: the player's props must satisfy Record<string, unknown>, and an
+// interface has no index signature.
+export type ThesisFilmProps = {
   cues: Cue[];
   figures: Record<string, FilmFigure>;
   pipelines: {
@@ -30,7 +32,7 @@ export interface ThesisFilmProps {
   }[];
   closing: { kicker: string; line: string; muted: string };
   portrait?: boolean;
-}
+};
 
 const C = {
   paper: "#f7f7f7",

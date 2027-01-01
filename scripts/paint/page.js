@@ -1,5 +1,5 @@
 // Runs in the browser that paints: knows every picture of the tower, and paints one of them when it is asked to.
-import { FLOOR, PHONE, ROOM, SMALL, WIDTH, isRight, roomLeft } from "../../tower/places";
+import { boxOf, cutOf, DOCK, FLOOR, isRight, PHONE, SHAFT, SMALL, WIDTH } from "../../tower/places";
 import { drawOpening } from "../../tower/opening";
 import { disc } from "../../tower/pen";
 import { drawPrize, PRIZE_BOX } from "../../tower/prize";
@@ -10,7 +10,6 @@ import { paintPrizeSheet } from "./prize";
 import { CLOUDS, paintClouds, paintFarPlanet, paintStars } from "./sky";
 import { marble } from "./materials";
 import { paintFloor, paintFoot, paintPhoneRoof, paintRoof } from "./tower";
-import { DOCK, SHAFT } from "../../tower/places";
 import { room as architecture } from "./rooms/architecture";
 import { room as services } from "./rooms/services";
 import { room as traffic } from "./rooms/traffic";
@@ -21,19 +20,17 @@ import { room as operations } from "./rooms/operations";
 import { room as middle } from "./rooms/middle";
 
 const ROOMS = [null, architecture, services, traffic, evidence, retrieval, inference, operations, middle];
-/** Floors whose moving parts the page draws itself. In all others they are painted into the picture, at rest. */
-const MOVING = [1, 4];
 const FACTS = { example: EXAMPLE };
 
-/** What moves in a room, long after the lift has arrived. */
+/** What moves in a room, long after the lift has arrived. The page draws it itself; here it is for everybody who sees the
+ * page without motion, and for the small picture of the whole tower. */
 function paintRest(o, i) {
+  const { x, y, w, h } = boxOf(i);
   o.save();
-  o.translate(i < 8 ? roomLeft(i) : 0, 0);
-  if (i < 8) {
-    o.beginPath();
-    o.rect(0, 0, ROOM.w, ROOM.h);
-    o.clip();
-  }
+  o.translate(x, y);
+  o.beginPath();
+  o.rect(0, 0, w, h);
+  o.clip();
   ROOMS[i].move(o, 99, 1.2, FACTS);
   o.restore();
 }
@@ -47,26 +44,22 @@ function paintDocked(o, i) {
   paintLatin(o, i - 1);
   o.restore();
 }
-function paintWhole(o, i, rest) {
-  paintFloor(o, i, ROOMS[i]);
-  if (rest || !MOVING.includes(i)) paintRest(o, i);
-}
 /** A floor on a phone: a marble band with its planet, and below it the best part of its room. */
 function paintPhoneFloor(o, i) {
-  const cut = (x, y, w, h, X, Y, z) => {
+  const { w, band, room } = PHONE;
+  const cut = ({ x, y, z }, top, height) => {
     o.save();
     o.beginPath();
-    o.rect(X, Y, w, h);
+    o.rect(0, top, w, height);
     o.clip();
-    o.translate(X, Y);
+    o.translate(0, top);
     o.scale(z, z);
     o.translate(-x, -y);
-    paintWhole(o, i, false);
+    paintFloor(o, i, ROOMS[i], false);
     o.restore();
   };
-  const { w, band, room, z, from } = PHONE;
-  cut(i === 8 ? 485.5 : roomLeft(i) + from.x, from.y, w, room, 0, band, z);
-  cut(i === 8 ? 52 : isRight(i) ? 60 : 934, 62, w, band, 0, 0, w / 606);
+  cut(cutOf(i), band, room);
+  cut({ x: i === 8 ? 52 : isRight(i) ? 60 : 934, y: 62, z: w / 606 }, 0, band);
   o.fillStyle = "rgba(20,4,12,.5)";
   o.fillRect(0, band, w, 4);
   o.save();
@@ -99,8 +92,10 @@ function paintTower(o) {
     o.save();
     o.translate(0, i * FLOOR);
     if (i === 0) paintRoof(o);
-    else if (i < 9) paintWhole(o, i, true);
-    else {
+    else if (i < 9) {
+      paintFloor(o, i, ROOMS[i]);
+      paintRest(o, i);
+    } else {
       o.scale(1, 0.9);
       paintFoot(o);
     }
@@ -164,7 +159,7 @@ for (const [size, scale, quality] of [
       scale,
       quality,
       paint: (o) => {
-        paintWhole(o, i, false);
+        paintFloor(o, i, ROOMS[i]);
         paintDocked(o, i);
       },
     };
@@ -177,9 +172,9 @@ for (let i = 1; i <= 8; i++)
     quality: 54,
     paint: (o) => paintPhoneFloor(o, i),
   };
-for (const i of MOVING)
+for (let i = 1; i <= 8; i++)
   PICTURES[`rest-${i}`] = {
-    box: { x: roomLeft(i), y: 0, w: ROOM.w, h: ROOM.h },
+    box: boxOf(i),
     scale: 1.5,
     quality: 58,
     paint: (o) => paintRest(o, i),

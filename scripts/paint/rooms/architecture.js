@@ -1,7 +1,8 @@
 // Floor 1, what stands still: the workshop of Daedalus.
 import { poly } from "../../../tower/kit";
 import { rect, box, disc, line, grad, pipe, soft } from "../../../tower/pen";
-import { wood, ground } from "../materials";
+import { GROUND } from "../../../tower/places";
+import { wood } from "../materials";
 import { BOARD, architecture } from "../../../tower/rooms/architecture";
 
 export const room = {
@@ -47,7 +48,7 @@ export const room = {
       [BOARD.x + 30, BOARD.x + 4],
       [BOARD.x + BOARD.w - 30, BOARD.x + BOARD.w - 4],
     ]) {
-      pipe(o, a + 8, BOARD.y + BOARD.h - 10, b + 8, ground, 15, ["#7d4f24", "#5f3a18", "#341d0a"]);
+      pipe(o, a + 8, BOARD.y + BOARD.h - 10, b + 8, GROUND, 15, ["#7d4f24", "#5f3a18", "#341d0a"]);
     }
     soft(o, BOARD.x - 16, BOARD.y - 14, BOARD.w + 32, BOARD.h + 26, 0.55, 34);
     wood(o, BOARD.x - 16, BOARD.y - 14, BOARD.w + 32, BOARD.h + 26, 4);

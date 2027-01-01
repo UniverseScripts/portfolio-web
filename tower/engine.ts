@@ -6,14 +6,21 @@ import { clamp, part, sprite, type Box } from "./kit";
 import { measure, type Parts, type Places } from "./measure";
 import { cameraAt, carvedAt, DONE, drawOpening, liftAt, namesAt, planetsAt, WAY, wordsAt, type Pictures, type View } from "./opening";
 import { setFamily } from "./pen";
-import { FLOOR, LIFT, PHONE, ROOM, roomLeft, SHAFT, SMALL, WIDTH } from "./places";
+import { boxOf, cutOf, FLOOR, LIFT, PHONE, SHAFT, SMALL, WIDTH } from "./places";
 import { ride } from "./ride";
 import { architecture } from "./rooms/architecture";
 import { evidence } from "./rooms/evidence";
+import { inference } from "./rooms/inference";
+import { middle } from "./rooms/middle";
+import { operations } from "./rooms/operations";
+import { retrieval } from "./rooms/retrieval";
 import type { Facts, Room } from "./rooms/room";
+import { services } from "./rooms/services";
+import { traffic } from "./rooms/traffic";
 import { WORD } from "./word";
 
-const ROOMS: Partial<Record<number, Room>> = { 1: architecture, 4: evidence };
+/** from the first floor to the last */
+const ROOMS: readonly Room[] = [architecture, services, traffic, evidence, retrieval, inference, operations, middle];
 const FACTS: Facts = { example: EXAMPLE };
 /** A room at rest, for everybody who has stopped the motion: [seconds since the arrival, clock]. */
 const AT_REST = [99, 1.2] as const;
@@ -206,7 +213,8 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
   };
   /** The first room as the camera sees it: nothing has moved yet. */
   const furnish = () => {
-    const box = { x: roomLeft(1), y: FLOOR, ...ROOM };
+    const { x, w, h } = boxOf(1);
+    const box = { x, y: FLOOR, w, h };
     pictures.room = sprite(box, Math.min(2, places.stage.floor.z * dots), (c) => {
       c.beginPath();
       c.rect(box.x, box.y, box.w, box.h);
@@ -220,21 +228,24 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
 
   // ------------------------------------------------ rooms
 
-  const rooms = sections.flatMap((section, i) => {
-    const moving = section.querySelector<HTMLCanvasElement>('[data-t="moving"]');
-    const room = ROOMS[i + 1];
-    return moving && room ? [{ section, i, room, canvas: moving, o: moving.getContext("2d")!, since: -1, waits: 0, fresh: true }] : [];
+  const rooms = sections.map((section, i) => {
+    const moving = section.querySelector<HTMLCanvasElement>('[data-t="moving"]')!;
+    const picture = section.querySelector("img")!;
+    picture.addEventListener("load", () => wake(), { signal: leave });
+    return { section, i, room: ROOMS[i], box: boxOf(i + 1), picture, canvas: moving, o: moving.getContext("2d")!, since: -1, waits: 0, fresh: true };
   });
   /** Lights a room when enough of it can be seen, and draws it. Says whether something in it is still on its way. */
   const visit = (dt: number) => {
     let busy = false;
     const inTower = places.look === "tower";
-    const [above, height] = inTower ? [0, ROOM.h * places.unit] : [PHONE.band * places.unit, PHONE.room * places.unit];
     for (const r of rooms) {
+      const [above, height] = inTower ? [r.box.y * places.unit, r.box.h * places.unit] : [PHONE.band * places.unit, PHONE.room * places.unit];
       const top = places.floors[r.i].top + above - Math.max(y, places.free);
       const seen = (Math.min(top + height, places.height) - Math.max(top, 0)) / height;
       const appears = !past && !r.i && !inTower && p() > places.stage.lands - 0.02;
       if (!appears && (!past || seen <= 0)) continue;
+      // after a jump the picture may be on its way, and without it everything would hang in the sky
+      if (!r.picture.complete) continue;
       if (r.since < 0 && ((past && seen > ENOUGH) || paused)) {
         r.since = 0;
         r.section.classList.add("here");
@@ -244,7 +255,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       const settles = runs && r.since < r.room.settles;
       busy ||= settles;
       if (!r.fresh && !settles && !(runs && r.waits > PACE.resting)) continue;
-      const z = r.canvas.width / ROOM.w;
+      const z = r.canvas.width / r.box.w;
       r.o.setTransform(1, 0, 0, 1, 0, 0);
       r.o.clearRect(0, 0, r.canvas.width, r.canvas.height);
       r.o.setTransform(z, 0, 0, z, 0, 0);
@@ -288,7 +299,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       label.textContent = text;
       label.classList.toggle("long", text.length > 10);
       const hint = cabin.querySelector('[data-t="next"]');
-      if (hint && next) hint.textContent = `: ${next}`;
+      if (hint && next !== undefined) hint.textContent = next;
     };
     if (first || paused) return write();
     label.getAnimations().forEach((a) => a.cancel());
@@ -358,10 +369,13 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     if (!tower) lift.style.setProperty("--y", `${floors[i].top - floors[0].top + landing(i)}px`);
     if (i === board) return;
     board = i;
+    if (i < 7) rooms[i + 1].picture.loading = "eager";
+    // further down there is nothing but the visitor's own letter
     const last = i === 7;
-    lift.href = last ? "#top" : `#${sections[i + 1].id}`;
+    lift.href = last ? sections[i].querySelector<HTMLAnchorElement>('a[href^="mailto:"]')!.href : `#${sections[i + 1].id}`;
     lift.classList.toggle("outside", last);
-    sign(lift, WORD[i].name, last ? "go back up to the roof" : `go down to ${WORD[i + 1].name}`);
+    if (last) sign(lift, "Email me", "");
+    else sign(lift, WORD[i].name, `: go down to ${WORD[i + 1].name}`);
   };
 
   // ------------------------------------------------ one step after the other
@@ -375,9 +389,9 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     const { w, h } = places.stage;
     dots = Math.max(1, Math.min(devicePixelRatio, sharpness, Math.sqrt(4.2e6 / (w * h))));
     resize(canvas, w, h, dots);
-    const zoom = places.look === "tower" ? places.unit : places.unit * PHONE.z;
     for (const r of rooms) {
-      resize(r.canvas, ROOM.w * zoom, ROOM.h * zoom, Math.max(1, Math.min(devicePixelRatio, sharpness)));
+      const zoom = places.unit * (places.look === "tower" ? 1 : cutOf(r.i + 1).z);
+      resize(r.canvas, r.box.w * zoom, r.box.h * zoom, Math.max(1, Math.min(devicePixelRatio, sharpness)));
       r.fresh = true;
     }
     furnish();

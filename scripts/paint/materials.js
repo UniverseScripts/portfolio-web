@@ -1,10 +1,8 @@
-// What the tower is made of: marble, planks, columns, enamel signs, lamplight.
+// What the tower is made of: marble, planks, columns, lamplight.
 import { mix, random, poly } from "../../tower/kit";
-import { rect, box, grad, halo, say, INK } from "../../tower/pen";
+import { rect, box, grad, halo } from "../../tower/pen";
 import { ROOM } from "../../tower/places";
 
-/** What a person standing in a room calls the floor. */
-export const ground = 778;
 export const WALL = [
   null,
   { c: "#2b45b4", d: "#121d5c", l: "#4d6be0" },
@@ -131,13 +129,6 @@ export function column(o, x, y0, y1, w = 76, lit = 1) {
   rect(o, x - A, y0 + 15.5, 2 * A, 1.6, "rgba(50,20,20,.5)");
   box(o, x - r1 - 3, y1 - 9, 2 * r1 + 6, 9, 2, "rgba(20,4,12,.35)");
 }
-/** A small enamel sign. */
-export const plate = (o, t, x, y, w, size = 19, c = "#fbf3df", ink = INK) => {
-  box(o, x, y + 2.5, w, size + 12, 3, "rgba(0,0,0,.42)");
-  box(o, x, y, w, size + 12, 3, c);
-  rect(o, x + 2, y + 1, w - 4, 1.4, "rgba(255,255,255,.8)");
-  say(o, t, x + w / 2, y + size + 1.5, size, ink, { st: "extra-condensed", a: "center", w: 700 });
-};
 /** Planks. */
 export function wood(o, x, y, w, h, seed) {
   const r = random(seed);
@@ -160,25 +151,6 @@ export function wood(o, x, y, w, h, seed) {
   rect(o, x, y + h - 2.4, w, 2.4, "rgba(40,18,4,.6)");
   o.restore();
 }
-/** The same way, with its corners rounded off. */
-export const round = (pts, r = 16) => {
-  const out = [pts[0]];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]],
-      da = Math.hypot(a[0] - b[0], a[1] - b[1]),
-      dc = Math.hypot(c[0] - b[0], c[1] - b[1]),
-      q = Math.min(r, da / 2, dc / 2),
-      p = [b[0] + ((a[0] - b[0]) / da) * q, b[1] + ((a[1] - b[1]) / da) * q],
-      n = [b[0] + ((c[0] - b[0]) / dc) * q, b[1] + ((c[1] - b[1]) / dc) * q];
-    for (let k = 0; k <= 8; k++) {
-      const t = k / 8,
-        u = 1 - t;
-      out.push([u * u * p[0] + 2 * u * t * b[0] + t * t * n[0], u * u * p[1] + 2 * u * t * b[1] + t * t * n[1]]);
-    }
-  }
-  out.push(pts[pts.length - 1]);
-  return out;
-};
 /** Light from a lamp, kept inside the room. */
 export const light = (o, x, d = 132, k = 1, rx = 430, w = 636) => {
   o.save();

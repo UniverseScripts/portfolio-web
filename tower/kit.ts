@@ -92,8 +92,33 @@ export function trail(points: readonly Point[]) {
     out.push([x, y]);
     return out;
   };
-  return { L, at, upto };
+  /** The part of the way between two places on it. */
+  const piece = (from: number, to: number): Point[] => {
+    const [a, b] = [at(from), at(to)];
+    return [[a[0], a[1]], ...points.filter((_, i) => d[i] > from && d[i] < to), [b[0], b[1]]];
+  };
+  return { L, at, upto, piece };
 }
+/** The same way with its corners rounded off. */
+export const round = (points: readonly Point[], r = 16): Point[] => {
+  const out: Point[] = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+    const da = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const dc = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const q = Math.min(r, da / 2, dc / 2);
+    const p = [mix(b[0], a[0], q / da), mix(b[1], a[1], q / da)];
+    const n = [mix(b[0], c[0], q / dc), mix(b[1], c[1], q / dc)];
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8;
+      const u = 1 - t;
+      const at = (j: 0 | 1) => u * u * p[j] + 2 * u * t * b[j] + t * t * n[j];
+      out.push([at(0), at(1)]);
+    }
+  }
+  out.push(points[points.length - 1]);
+  return out;
+};
 export const bez = (a: Point, b: Point, c: Point, d: Point, n = 30): Point[] =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = i / n;
@@ -126,16 +151,36 @@ export function sprite(box: Box, scale: number, paint: (o: Pen) => void): Sprite
 }
 
 const kept = new Map<string, { scale: number; s: Sprite }>();
-/** Draws something that never changes. It is painted once, as sharp as it is needed here, and from then on only copied. */
-export function keep(o: Pen, name: string, { x, y, w, h }: Box, paint: (o: Pen) => void) {
+/** Draws something that never changes. It is painted once, as sharp as it is needed here, and from then on only copied.
+ * Something that grows or shrinks on its way may be stretched by the part `loose` before it is painted anew. */
+export function keep(o: Pen, name: string, { x, y, w, h }: Box, paint: (o: Pen) => void, loose = 1e-4) {
   const { a, b } = o.getTransform();
   const scale = Math.hypot(a, b);
   let k = kept.get(name);
-  if (!k || Math.abs(k.scale / scale - 1) > 1e-4) {
+  if (!k || Math.abs(k.scale / scale - 1) > loose) {
     // its edges lie on whole dots, so the copy is as sharp as the original
     const [left, top] = [Math.floor(x * scale) / scale, Math.floor(y * scale) / scale];
     k = { scale, s: sprite({ x: left, y: top, w: x + w - left, h: y + h - top }, scale, paint) };
     kept.set(name, k);
   }
   o.drawImage(k.s.c, k.s.x, k.s.y, k.s.w, k.s.h);
+}
+
+const grown = new Map<string, { scale: number; s: Sprite; o: Pen; done: number }>();
+/** Draws something that only gets longer, like a thread: `paint` adds the piece that is new since the last drawing. A long
+ * curve that is drawn anew every time takes longer than everything else in its room. */
+export function grow(o: Pen, name: string, box: Box, to: number, paint: (o: Pen, from: number, to: number) => void) {
+  const { a, b } = o.getTransform();
+  const scale = Math.hypot(a, b);
+  let g = grown.get(name);
+  if (!g || Math.abs(g.scale / scale - 1) > 1e-4 || to < g.done) {
+    const s = sprite(box, scale, () => {});
+    g = { scale, s, o: s.c.getContext("2d")!, done: 0 };
+    grown.set(name, g);
+  }
+  if (to > g.done) {
+    paint(g.o, g.done, to);
+    g.done = to;
+  }
+  o.drawImage(g.s.c, g.s.x, g.s.y, g.s.w, g.s.h);
 }

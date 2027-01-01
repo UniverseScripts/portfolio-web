@@ -6,7 +6,7 @@ export interface Facts {
   example: { of: number; before: number; after: number };
 }
 
-/** The moving part of a room. Its origin is the upper left corner of the room, which is 636 wide and 780 high. */
+/** The moving part of a room. Its origin is the upper left corner of the part that moves, see `boxOf` in places.ts. */
 export interface Room {
   /** Seconds after the arrival until only the small life goes on. */
   settles: number;

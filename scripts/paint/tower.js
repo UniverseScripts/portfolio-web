@@ -172,8 +172,9 @@ function frieze(o, xa, xb, name, cx, seed) {
   say(o, name, cx + 1, 109.5, 40, "rgba(255,255,250,.85)", cut);
   say(o, name, cx, 108, 40, "#6e4a33", cut);
 }
-/** One floor, standing still, seen from its upper left corner. */
-export function paintFloor(o, i, room) {
+/** One floor, standing still, seen from its upper left corner. A phone sees a bit of the shaft beside the room, and there the
+ * planet has no dock: it stands in the band above. */
+export function paintFloor(o, i, room, docks = true) {
   if (i === 8) return paintLast(o, room);
   const R = isRight(i);
   o.save();
@@ -204,13 +205,15 @@ export function paintFloor(o, i, room) {
   column(o, R ? 62 : WIDTH - 62, 126, ROOM.h, 82, R ? 1 : -1);
   slab(o, ROOM.h, i * 11);
   shaft(o, 0, FLOOR);
-  o.save();
-  o.beginPath();
-  o.rect(SHAFT.x - SHAFT.half, 62, 2 * SHAFT.half, 240);
-  o.clip();
-  paintRing(o, i);
-  o.restore();
-  dock(o, DOCK.y);
+  if (docks) {
+    o.save();
+    o.beginPath();
+    o.rect(SHAFT.x - SHAFT.half, 62, 2 * SHAFT.half, 240);
+    o.clip();
+    paintRing(o, i);
+    o.restore();
+    dock(o, DOCK.y);
+  }
   frameOf(o, 0, FLOOR);
 }
 function paintLast(o, room) {

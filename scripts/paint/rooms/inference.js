@@ -1,15 +1,11 @@
-// Floor 6: the temple at Delphi. Its oracle sleeps until something looks wrong.
-import { clamp, mix, part, random, poly } from "../../../tower/kit";
-import { rect, box, disc, line, grad, halo, lit, say, pipe, soft, softly, star, BRONZE, GOLD } from "../../../tower/pen";
-import { marble, column, plate, ground } from "../materials";
+// Floor 6: the temple at Delphi. What is behind its doors, and the strip in front of it, belongs to the moving part.
+import { random, poly } from "../../../tower/kit";
+import { rect, box, disc, line, grad, halo, say, pipe, softly, star, BRONZE } from "../../../tower/pen";
+import { GROUND } from "../../../tower/places";
+import { DOOR, inference, STRIP } from "../../../tower/rooms/inference";
+import { marble, column } from "../materials";
 
-const DOOR = { x: 226, y: 340, w: 184, h: 360 },
-  TAPE = { y: 704, h: 56 },
-  SENSE = 118,
-  SPEED = 176,
-  REAL = (t) => SENSE + (t - 0.42) * SPEED,
-  STEP = 72;
-const temple = (o) => {
+function temple(o) {
   rect(o, 66, 318, 504, 384, "#3a4650");
   const r = random(12);
   for (let y = 318, j = 0; y < 700; y += 32, j++)
@@ -120,144 +116,14 @@ const temple = (o) => {
     disc(o, x - 1, y - 10, 7, "#eab63a");
     disc(o, x - 3, y - 12, 2.6, "#fff2bd");
   }
-};
-function leaf(o, x, d) {
-  o.save();
-  o.beginPath();
-  o.rect(DOOR.x, DOOR.y, DOOR.w, DOOR.h);
-  o.clip();
-  const w = DOOR.w / 2;
-  o.translate(x, DOOR.y);
-  o.fillStyle = grad(o, 0, 0, w, 0, [0, "#5a3416"], [0.18, "#b57a3c"], [0.6, "#8d5727"], [1, "#4b2a12"]);
-  o.fillRect(0, 0, w, DOOR.h);
-  rect(o, 0, 0, 2, DOOR.h, "rgba(255,230,180,.45)");
-  rect(o, w - 2, 0, 2, DOOR.h, "rgba(0,0,0,.6)");
-  for (let j = 0; j < 4; j++) {
-    const y = 12 + j * 87;
-    box(o, 13, y, w - 26, 74, 2, "rgba(30,12,2,.55)");
-    box(o, 15, y + 2, w - 30, 70, 2, "#9c6430");
-    rect(o, 15, y + 2, w - 30, 1.6, "rgba(30,12,2,.6)");
-    rect(o, 15, y + 70, w - 30, 1.6, "rgba(255,230,180,.5)");
-    star(o, w / 2, y + 37, 19, { light: "#e9b876", mid: "#c98a45", dark: "#5b3315" });
-    for (const [a, b] of [
-      [7, y - 2],
-      [w - 7, y - 2],
-    ]) {
-      disc(o, a, b, 3.6, "#4b2a12");
-      disc(o, a - 0.8, b - 0.8, 2.2, "#ffe0a4");
-    }
-  }
-  disc(o, d > 0 ? 9 : w - 9, 196, 6, "#3a1e0d");
-  disc(o, d > 0 ? 8 : w - 10, 194, 4, "#ffe0a4");
-  o.restore();
 }
-const breath = (q) => {
-    const a = clamp(q / 0.16),
-      b = clamp((q - 0.46) / 0.3);
-    return a * a * (3 - 2 * a) * (1 - b) ** 2 * (1 + 0.06 * Math.sin(q * 30) * (q > 0.16 && q < 0.46 ? 1 : 0));
-  },
-  alarm = (q) => {
-    const v = [0, 0.1, 1.2, 0.2, 0.95, -0.35, 1.15, 0.05, 0.55, -0.15, 0.1, 0],
-      x = q * 11,
-      i = Math.min(10, Math.floor(x));
-    return mix(v[i], v[i + 1], x - i);
-  };
+
 export const room = {
   lamp: 0,
   still(o) {
     halo(o, 318, 60, 520, "150,230,250", 0.34);
     temple(o);
-    pipe(o, 8, TAPE.y - 8, 8, ground, 10, BRONZE);
-    pipe(o, 628, TAPE.y - 8, 628, ground, 10, BRONZE);
+    for (const x of [13, 619]) pipe(o, x, STRIP.y - 8, x, GROUND, 10, BRONZE);
   },
-  move(o, t, u) {
-    const wake = part(t, 0.5, 0.55, "glide"),
-      W2 = DOOR.w / 2;
-    // what sleeps behind the doors
-    if (wake > 0) {
-      o.save();
-      o.beginPath();
-      o.rect(DOOR.x, DOOR.y, DOOR.w, DOOR.h);
-      o.clip();
-      rect(o, DOOR.x, DOOR.y, DOOR.w, DOOR.h, "#2a1206");
-      halo(o, 318, 520, 260, "255,190,90", 1);
-      for (let j = 0; j < 8; j++)
-        for (let i = 0; i < 4; i++) {
-          const on = part(t, 0.66 + ((i * 5 + j * 3) % 7) * 0.06, 0.14),
-            x = DOOR.x + 14 + i * 40,
-            y = DOOR.y + 14 + j * 43;
-          box(o, x - 2, y - 2, 36, 37, 4, "#3a1a08");
-          box(
-            o,
-            x,
-            y,
-            32,
-            33,
-            4,
-            `rgb(${Math.round(mix(70, 255, on))},${Math.round(mix(36, 176 + ((i * 31 + j * 17 + Math.floor(u * 5) * 13) % 60), on))},${Math.round(mix(16, 84 + ((i * 13 + j * 29) % 60), on))})`,
-          );
-          box(o, x + 4, y + 4, 24, 10, 3, `rgba(255,255,255,${0.1 + 0.36 * on})`);
-        }
-      o.restore();
-    }
-    leaf(o, DOOR.x - W2 * 0.93 * wake, -1);
-    leaf(o, DOOR.x + W2 + W2 * 0.93 * wake, 1);
-    if (wake > 0)
-      lit(o, () => {
-        halo(o, 318, 540, 330, "255,170,80", 0.44 * wake, 0.9, 1.1);
-        o.fillStyle = grad(o, 0, 560, 0, 780, [0, `rgba(255,190,100,${0.42 * wake})`], [1, "rgba(255,190,100,0)"]);
-        o.fill(
-          poly([
-            [318 - W2 * wake, 690],
-            [318 + W2 * wake, 690],
-            [318 + 210 * wake, 780],
-            [318 - 210 * wake, 780],
-          ]),
-        );
-      });
-    // the readings on their strip
-    const y0 = TAPE.y,
-      h = TAPE.h,
-      off = REAL(t) - STEP / 2;
-    soft(o, -20, y0, 676, h, 0.5, 18);
-    soft(o, SENSE - 62, y0 - 74, 124, 146, 0.6, 24);
-    o.fillStyle = grad(o, 0, y0, 0, y0 + h, [0, "#fffdf3"], [0.8, "#efe5cf"], [1, "#c9b894"]);
-    o.fillRect(-20, y0, 676, h);
-    rect(o, -20, y0, 676, 1.5, "#fff");
-    const s0 = ((off % STEP) + STEP) % STEP;
-    for (let x = s0 - STEP * 2, i = Math.round((x - off) / STEP); x < 660; x += STEP, i++) {
-      rect(o, x, y0 + 5, 1.2, h - 10, "rgba(28,106,132,.28)");
-      for (const d of [14, 32, 50]) {
-        disc(o, x + d, y0 + 4.5, 1.7, "rgba(40,30,20,.5)");
-        disc(o, x + d, y0 + h - 4.5, 1.7, "rgba(40,30,20,.5)");
-      }
-      const bad = i === 0,
-        pts = Array.from({ length: 45 }, (_, k) => {
-          const q = k / 44;
-          return [x + 6 + q * (STEP - 12), y0 + 42 - 27 * (bad ? alarm(q) : breath(q))];
-        });
-      if (bad) box(o, x + 2, y0 + 8, STEP - 4, h - 16, 4, "rgba(229,67,44,.16)");
-      line(o, pts, 3, bad ? "#d8321a" : "#1c6a84", "round");
-    }
-    // the small one that reads them all
-    const at = clamp(1 - Math.abs(t - 0.42) / 0.2),
-      bad = t > 0.3,
-      c = bad ? "#ff5a36" : "#3fe08f";
-    o.fillStyle = grad(o, SENSE - 62, 0, SENSE + 62, 0, [0, "#fffdf5"], [0.5, "#ece0c8"], [1, "#a9987a"]);
-    const body = new Path2D();
-    body.roundRect(SENSE - 62, y0 - 74, 124, 148, 12);
-    body.rect(SENSE - 42, y0 + 3, 84, h - 6);
-    o.fill(body, "evenodd");
-    o.strokeStyle = bad ? "#e5432c" : "#8a7a5e";
-    o.lineWidth = 3;
-    o.strokeRect(SENSE - 42, y0 + 3, 84, h - 6);
-    rect(o, SENSE - 54, y0 - 72, 108, 2, "#fff");
-    plate(o, "Small classifier", SENSE - 54, y0 - 34, 108, 17);
-    disc(o, SENSE, y0 - 54, 10, "#2a1a14");
-    lit(o, () => halo(o, SENSE, y0 - 54, 80, bad ? "255,90,54" : "63,224,143", 0.6 + at * 0.4));
-    disc(o, SENSE, y0 - 54, 7.6, c);
-    disc(o, SENSE - 2.4, y0 - 56.4, 2.4, "rgba(255,255,255,.9)");
-    pipe(o, 10, y0 - 12, 10, y0 + h + 12, 20, GOLD);
-    pipe(o, 626, y0 - 12, 626, y0 + h + 12, 20, GOLD);
-  },
+  move: inference.move,
 };

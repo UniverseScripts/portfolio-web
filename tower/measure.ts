@@ -2,7 +2,7 @@
 // the drawn tower and the tower made of pictures and words lie exactly on top of each other.
 import type { Box, Camera } from "./kit";
 import type { Stage } from "./opening";
-import { FLOOR, LIFT, PHONE, roomLeft, SEE, SHAFT, WIDTH } from "./places";
+import { cutOf, FLOOR, LIFT, PHONE, SEE, SHAFT, WIDTH } from "./places";
 
 export interface Parts {
   tower: HTMLElement;
@@ -70,11 +70,12 @@ export function measure({ tower, opening, stage, sun, words, roof, stones, see, 
   floors.style.position = "";
   const isTower = look === "tower";
   const unit = picture.width / (isTower ? WIDTH : PHONE.w);
-  const near = isTower ? unit : unit * PHONE.z;
+  const phone = cutOf(1);
+  const near = isTower ? unit : unit * phone.z;
   const top = picture.top + scrollY - free;
   const cut: Box = isTower
     ? { x: 0, y: FLOOR, w: WIDTH, h: FLOOR }
-    : { x: roomLeft(1) + PHONE.from.x, y: FLOOR + PHONE.from.y, w: PHONE.w / PHONE.z, h: PHONE.room / PHONE.z };
+    : { x: phone.x, y: FLOOR + phone.y, w: PHONE.w / phone.z, h: PHONE.room / phone.z };
   const band = isTower ? 0 : PHONE.band;
   const button = on(go);
 

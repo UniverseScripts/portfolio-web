@@ -109,6 +109,14 @@ export const say = (
   o.letterSpacing = "0px";
 };
 
+/** A small enamel sign. */
+export const plate = (o: Pen, text: string, x: number, y: number, w: number, size = 19) => {
+  box(o, x, y + 2.5, w, size + 12, 3, "rgba(0,0,0,.42)");
+  box(o, x, y, w, size + 12, 3, "#fbf3df");
+  rect(o, x + 2, y + 1, w - 4, 1.4, "rgba(255,255,255,.8)");
+  say(o, text, x + w / 2, y + size + 1.5, size, INK, { st: "extra-condensed", a: "center", w: 700 });
+};
+
 /** A round bar between two places. */
 export const pipe = (o: Pen, x0: number, y0: number, x1: number, y1: number, w: number, [a, b, c]: Metal = STEEL) => {
   o.save();

@@ -19,4 +19,12 @@ export default defineConfig([
     // Same reasoning: builds public/cv.pdf from planning/resume.md, run by hand.
     "scripts/build-cv.cjs",
   ]),
+  {
+    // TypeScript doesn't read these files, so a name that nobody declared would only be noticed while painting.
+    files: ["scripts/paint/**"],
+    languageOptions: {
+      globals: Object.fromEntries(["Buffer", "FileReader", "URL", "WebSocket", "console", "document", "process", "setTimeout"].map((name) => [name, "readonly"])),
+    },
+    rules: { "no-undef": "error" },
+  },
 ]);

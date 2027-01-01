@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "cv": "node scripts/build-cv.cjs"
+    "cv": "node scripts/build-cv.cjs",
+    "paint": "node --disable-warning=ExperimentalWarning scripts/paint/paint.mjs"
   },
   "dependencies": {
     "@remotion/player": "4.0.535",
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

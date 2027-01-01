@@ -7,6 +7,7 @@ import { FLOOR, SEE } from "@/tower/places";
 import { WORD } from "@/tower/word";
 import { Bar } from "./Bar";
 import { Cabin } from "./Cabin";
+import { Engine } from "./Engine";
 import { FloorSection } from "./FloorSection";
 import { Footer } from "./Footer";
 import { Picture } from "./Picture";
@@ -149,6 +150,7 @@ export function Tower() {
         </div>
       </main>
       <Footer />
+      <Engine />
     </div>
   );
 }

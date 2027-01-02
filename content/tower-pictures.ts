@@ -17,6 +17,7 @@ export const PICTURES = {
   "plaster": { src: "/tower/plaster.5d01dc3d.avif", width: 1000, height: 800 },
   "clew": { src: "/tower/clew.7ff58557.avif", width: 760, height: 660 },
   "trophy": { src: "/tower/trophy.9e17d9a9.avif", width: 760, height: 660 },
+  "trophy-small": { src: "/tower/trophy-small.20c15b76.avif", width: 456, height: 396 },
   "school": { src: "/tower/school.91624954.avif", width: 2000, height: 1875 },
   "school-sun": { src: "/tower/school-sun.94aaa704.avif", width: 1040, height: 800 },
   "tablet": { src: "/tower/tablet.4d9fd27b.avif", width: 720, height: 720 },

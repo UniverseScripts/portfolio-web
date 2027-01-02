@@ -49,7 +49,19 @@ function Chapter({ name, children }: { name: Name; children: ReactNode }) {
 /* eslint-disable @next/next/no-img-element -- painted or small already, see scripts/paint */
 function Shelf({ picture, alt }: { picture: "trophy" | "clew"; alt: string }) {
   const { src, width, height } = PICTURES[picture];
-  return <img className="shelf" src={src} width={width} height={height} alt={alt} loading="lazy" />;
+  const small = picture === "trophy" ? PICTURES["trophy-small"] : undefined;
+  return (
+    <img
+      className="shelf"
+      src={src}
+      srcSet={small && `${small.src} ${small.width}w, ${src} ${width}w`}
+      sizes={small && "auto, (min-width: 640px) 32.5vw, 300px"}
+      width={width}
+      height={height}
+      alt={alt}
+      loading="lazy"
+    />
+  );
 }
 
 /** What he did, from the newest to the oldest, along the thread that leads out of the labyrinth. */

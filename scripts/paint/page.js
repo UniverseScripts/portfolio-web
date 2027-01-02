@@ -157,6 +157,7 @@ Object.assign(PICTURES, {
   plaster: { box: PLASTER_BOX, scale: 1, quality: 45, paint: paintPlaster },
   clew: { box: SHELF_BOX, scale: 2, quality: 58, paint: paintClew },
   trophy: { box: SHELF_BOX, scale: 2, quality: 58, paint: (o) => paintTrophy(o, paintLitPrize) },
+  "trophy-small": { box: SHELF_BOX, scale: 1.2, quality: 58, paint: (o) => paintTrophy(o, paintLitPrize) },
   school: { box: WALL_BOX, scale: 1.25, quality: 52, solid: true, paint: paintSchoolWall },
   "school-sun": { box: SUN_BOX, scale: 1, quality: 55, paint: paintSun },
   tablet: { box: { x: 0, y: 0, w: TABLET.size, h: TABLET.size }, scale: 2, quality: 60, paint: paintTablet },

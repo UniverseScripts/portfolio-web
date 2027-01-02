@@ -13,7 +13,7 @@ import { marble } from "./materials";
 import { paintRing as paintBinding, paintSchoolWall, paintStylus, paintSun, paintTablet, RING_BOX, STYLUS_BOX, SUN_BOX, TABLET, WALL_BOX } from "./school";
 import { paintFloor, paintFoot, paintPhoneRoof, paintRoof, paintRoom } from "./tower";
 import { furniture } from "./exhibits";
-import { exhibits, roomFor } from "../../tower/gallery";
+import { exhibits, gallery, roomFor } from "../../tower/gallery";
 import { gestures } from "../../tower/rooms/exhibits";
 import { AT_REST } from "../../tower/motion";
 import { room as architecture } from "./rooms/architecture";
@@ -214,6 +214,23 @@ for (const id of exhibits) {
       paintRoom(o, roomFor(id), furniture[id]);
       o.restore();
       gestures[id].move(o, ...AT_REST, FACTS);
+    },
+  };
+}
+
+// In the directory each opening is a small, complete view of the same room.
+// Flatten the furniture and the moving parts here instead of loading sixteen canvases.
+for (const id of gallery.slice(1).flat()) {
+  const level = roomFor(id);
+  const room = furniture[id] ?? ROOMS[level];
+  const motion = gestures[id] ?? room;
+  PICTURES[`window-${id}`] = {
+    box: { x: 0, y: 0, ...ROOM }, scale: 0.5, quality: 54, solid: true,
+    paint: (o) => {
+      o.save();
+      paintRoom(o, level, room);
+      o.restore();
+      motion.move(o, ...AT_REST, FACTS);
     },
   };
 }

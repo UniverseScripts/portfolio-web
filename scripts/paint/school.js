@@ -257,7 +257,8 @@ function amphora(o, x, y, h) {
   const keyed = [];
   for (let i = -5; i < 5; i++) keyed.push([i * 20, -152], [i * 20, -172], [i * 20 + 15, -172], [i * 20 + 15, -159], [i * 20 + 7, -159], [i * 20 + 7, -165], [i * 20 + 7, -152]);
   line(o, keyed, 3.4, "#2a1410", "square");
-  for (let i = -6; i <= 6; i++) o.fillStyle = "#2a1410", o.fill(poly([[i * 14 - 5, -206], [i * 14 + 5, -206], [i * 14, -186]]));
+  o.fillStyle = "#2a1410";
+  for (let i = -6; i <= 6; i++) o.fill(poly([[i * 14 - 5, -206], [i * 14 + 5, -206], [i * 14, -186]]));
   o.fillStyle = grad(o, -60, 0, -28, 0, [0, "rgba(255,236,206,0)"], [0.5, "rgba(255,236,206,.34)"], [1, "rgba(255,236,206,0)"]);
   o.fillRect(-60, -230, 32, 220);
   o.restore();

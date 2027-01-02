@@ -2,7 +2,7 @@
 // middle: Asterios, "the starry one". The way is the old Cretan one with eight walls: it has no junctions.
 import { clamp, ease, grow, mix, part, trail } from "../kit";
 import { labyrinth } from "../labyrinth";
-import { disc, halo, line, lit, star, TAU, type Pen } from "../pen";
+import { disc, halo, line, lit, star, type Pen } from "../pen";
 import { MIDDLE } from "../places";
 import type { Room } from "./room";
 

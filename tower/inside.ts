@@ -52,8 +52,6 @@ interface Leg {
   /** how much thread lies before this piece */
   before: number;
 }
-/** How much of a piece's height one scrolls while the star goes along the wall. On the rest of it, it goes down. */
-const ALONG = 0.5;
 /** The star is where people read: so far down in the window. */
 const READS = 0.62;
 /** Seconds that it takes to catch up. */
@@ -78,18 +76,26 @@ function onThread({ from, to, top, bend, across }: Leg, distance: number) {
 /** The star on the thread. Everything is measured anew when the page changes its size. */
 function follow(story: HTMLElement) {
   const walker = story.querySelector<HTMLElement>('[data-t="walker"]')!;
+  const bar = document.querySelector<HTMLElement>(".tower .bar")!;
+  const star = walker.querySelector("svg")!;
   let legs: Leg[] = [];
   let origin = 0;
-  /** how far it has come, and how far it should be */
-  let at = -1;
+  let clearance = 0;
+  /** Ease the reading position in page pixels. A long horizontal run uses more thread per pixel. */
+  let reading = -1;
   let goal = 0;
+  let lag = 0;
+  let crossing = 0;
+  let litTo = -1;
   const light = (e: HTMLElement | null, k: number) => e?.style.setProperty("--lit", k.toFixed(4));
 
   return {
     measure() {
       const wall = story.getBoundingClientRect();
       origin = wall.top + scrollY;
-      at = -1;
+      // Allow for the star's corners even when it rotates to 45 degrees.
+      clearance = bar.getBoundingClientRect().bottom + star.clientWidth / Math.SQRT2;
+      reading = litTo = -1;
       let long = 0;
       let x: number | undefined;
       const pieces = [...story.querySelectorAll<HTMLElement>('[data-t="leg"]')].filter((e) => e.getClientRects().length);
@@ -110,19 +116,30 @@ function follow(story: HTMLElement) {
     },
     /** Where the star should be at this place of the page. */
     aim(y: number, high: number) {
-      const line = y + high * READS;
-      const leg = legs.findLast((l) => l.top <= line) ?? legs[0];
-      const k = clamp((line - leg.top) / (leg.height + 2 * leg.bend));
-      const first = leg.across ? clamp(k / ALONG) : 1;
-      const then = leg.across ? clamp((k - ALONG) / (1 - ALONG)) : k;
-      goal = leg.before + leg.across * first + leg.height * then;
+      const end = legs[legs.length - 1];
+      goal = clamp(y + high * READS, origin, end.top + 2 * end.bend + end.height);
+      lag = high * 0.1;
+      // Finish crossing before the header can catch the star, even in short landscape windows.
+      crossing = Math.max(1, high * READS - lag - clearance - 4);
     },
     /** One step. Says whether it is still on its way. */
     step(dt: number) {
-      const next = at < 0 || Math.abs(goal - at) < 0.4 ? goal : mix(at, goal, 1 - Math.exp(-dt / LAG));
-      if (next === at) return false;
-      at = next;
+      if (reading === goal) return false;
+      reading = reading < 0 || Math.abs(goal - reading) < 0.05
+        ? goal
+        : clamp(mix(reading, goal, 1 - Math.exp(-dt / LAG)), goal - lag, goal + lag);
+      const leg = legs.findLast((l) => l.top <= reading) ?? legs[0];
+      const span = leg.height + 2 * leg.bend;
+      const across = leg.across ? Math.min(span / 2, crossing) : 0;
+      const travel = reading - leg.top;
+      const distance = across > 0 && travel < across
+        ? leg.across * (travel / across)
+        : leg.across + leg.height * clamp((travel - across) / (span - across));
+      const at = leg.before + distance;
       for (const l of legs) {
+        // Avoid writing styles on chapters that remain entirely dark or entirely lit.
+        const end = l.before + l.across + l.height;
+        if (litTo >= 0 && ((litTo < l.before && at < l.before) || (litTo >= end && at >= end))) continue;
         const gone = at - l.before;
         if (l.across) {
           const turn = (Math.PI / 2) * l.bend;
@@ -132,14 +149,14 @@ function follow(story: HTMLElement) {
         }
         light(l.down, clamp((gone - l.across) / l.height));
       }
-      const leg = legs.findLast((l) => at >= l.before)!;
-      const [x, y] = onThread(leg, at - leg.before);
+      litTo = at;
+      const [x, y] = onThread(leg, distance);
       walker.style.transform = `translate(${x.toFixed(1)}px, ${(y - origin).toFixed(1)}px) rotate(${(at * 0.7).toFixed(1)}deg)`;
-      return at !== goal;
+      return reading !== goal;
     },
     /** The whole thread shines. */
     rest() {
-      at = -1;
+      reading = litTo = -1;
       // A turn hidden in landscape can be visible again if the phone turns while paused.
       for (const e of story.querySelectorAll<HTMLElement>(".thread")) e.style.removeProperty("--lit");
     },

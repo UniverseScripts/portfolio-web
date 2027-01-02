@@ -32,16 +32,17 @@ export type ThesisFilmProps = {
   }[];
   closing: { kicker: string; line: string; muted: string };
   portrait?: boolean;
+  sceneHeight: number;
 };
 
 const C = {
-  paper: "#f7f7f7",
-  sheet: "#ffffff",
-  ink: "#15191e",
-  ink2: "#434c55",
-  rule: "#c9ced3",
-  cond: "#0b5566",
-  condBg: "#e4eff1",
+  paper: "var(--film-paper, #f7f7f7)",
+  sheet: "var(--film-sheet, #ffffff)",
+  ink: "var(--film-ink, #15191e)",
+  ink2: "var(--film-secondary, #434c55)",
+  rule: "var(--film-rule, #c9ced3)",
+  cond: "var(--film-condition, #0b5566)",
+  condBg: "var(--film-highlight, #e4eff1)",
   display: "var(--font-dm-sans), var(--font-inter), system-ui, sans-serif",
   body: "var(--font-inter), system-ui, sans-serif",
   mono: "var(--font-plex-mono), ui-monospace, monospace",
@@ -91,7 +92,7 @@ function Edge({ at, vertical }: { at: number; vertical?: boolean }) {
   );
 }
 
-export function ThesisFilm({ cues, figures, pipelines, closing, portrait }: ThesisFilmProps) {
+export function ThesisFilm({ cues, figures, pipelines, closing, portrait, sceneHeight }: ThesisFilmProps) {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const cue = cueAt(cues, t);
@@ -109,7 +110,7 @@ export function ThesisFilm({ cues, figures, pipelines, closing, portrait }: Thes
   };
 
   return (
-    <AbsoluteFill style={{ background: C.paper, color: C.ink }}>
+    <AbsoluteFill style={{ height: sceneHeight, background: C.paper, color: C.ink }}>
       {/* Opening */}
       <AbsoluteFill style={{ opacity: sceneOpacity("open"), padding: portrait ? "90px 64px" : "50px 64px", justifyContent: "center" }}>
         <div style={{ fontFamily: C.body, fontSize: 26, color: C.ink2 }}>Two projects, one idea</div>

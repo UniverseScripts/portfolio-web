@@ -11,8 +11,10 @@ export interface TranscriptLine {
 }
 
 interface ShowcaseProps {
+  /** On the projects page the visitor can read the entire directory without fetching a player. */
+  onDemand?: boolean;
   /** The film's props, resolved from content on the server. */
-  film: Omit<ThesisFilmProps, "portrait">;
+  film: Omit<ThesisFilmProps, "portrait" | "sceneHeight">;
   total: number;
   transcript: TranscriptLine[];
   /** Whether narration audio exists yet. Until then the film plays with captions only. */
@@ -28,53 +30,90 @@ type Loaded = {
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
+const reducedMotion = "(prefers-reduced-motion: reduce)";
+// The native controls are about 68 CSS pixels tall even when the film shrinks.
+const controlsHeight = 76;
+function pauseReason(onDemand: boolean) {
+  if (window.matchMedia(reducedMotion).matches) return "device";
+  if (onDemand && document.documentElement.matches(".paused, .still")) return "page";
+  return null;
+}
+
+// Importing the code and starting the film are separate. A download may outlive Play.
+async function loadFilm(): Promise<Loaded | null> {
+  try {
+    const [{ Player }, { ThesisFilm }] = await Promise.all([import("@remotion/player"), import("@/remotion/ThesisFilm")]);
+    return { Player, Film: ThesisFilm };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * A narrated film whose figures light up the page's own Measured rows as they are spoken —
  * the figure and its condition stay in HTML, never only inside the video.
  *
- * Nothing heavy loads until the visitor presses Play: the Remotion player and the
- * composition are imported on demand, so the homepage ships the static diagram first.
+ * The directory loads the player only on Play. The homepage preloads it near the diagram.
  * Under prefers-reduced-motion the film is not offered; the diagram and the transcript
  * carry everything it says.
  */
-export function Showcase({ film, total, transcript, hasAudio, children }: ShowcaseProps) {
+export function Showcase({ film, total, transcript, hasAudio, children, onDemand = false }: ShowcaseProps) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [loading, setLoading] = useState(false);
   const [started, setStarted] = useState(false);
   const [autoplayFallback, setAutoplayFallback] = useState(false);
   const [failed, setFailed] = useState(false);
   const figure = useRef<HTMLElement>(null);
-  const [reduce, setReduce] = useState(false);
+  const [paused, setPaused] = useState<ReturnType<typeof pauseReason>>(null);
+  const pendingPlay = useRef(false);
   const [portrait, setPortrait] = useState(false);
   const player = useRef<PlayerRef>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const [screenWidth, setScreenWidth] = useState(0);
 
   useEffect(() => {
-    const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const ph = window.matchMedia("(max-width: 640px)");
+    const rm = window.matchMedia(reducedMotion);
+    const ph = window.matchMedia(onDemand ? "(max-width: 640px) and (orientation: portrait)" : "(max-width: 640px)");
+    const stop = () => {
+      pendingPlay.current = false;
+      player.current?.pause();
+    };
     const sync = () => {
-      setReduce(rm.matches);
+      const reason = pauseReason(onDemand);
+      if (reason) stop();
+      setPaused(reason);
       setPortrait(ph.matches);
     };
+    const motion = onDemand ? new MutationObserver(sync) : null;
+    motion?.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    // Back may restore this very player. Do not count time away as time watching.
+    window.addEventListener("pagehide", stop);
     sync();
     rm.addEventListener("change", sync);
     ph.addEventListener("change", sync);
     return () => {
+      pendingPlay.current = false;
+      motion?.disconnect();
+      window.removeEventListener("pagehide", stop);
       rm.removeEventListener("change", sync);
       ph.removeEventListener("change", sync);
     };
-  }, []);
+  }, [onDemand]);
 
   const light = useCallback((key: string | undefined) => {
-    document.querySelectorAll<HTMLElement>("[data-metric]").forEach((el) => {
-      el.setAttribute("aria-current", String(Boolean(key) && el.dataset.metric === key));
-    });
+    const previous = document.querySelector<HTMLElement>('[data-metric][aria-current="true"]');
+    if (previous?.dataset.metric === key) return;
+    previous?.removeAttribute("aria-current");
+    if (key) document.querySelector(`[data-metric="${CSS.escape(key)}"]`)?.setAttribute("aria-current", "true");
   }, []);
 
   // Wire the player's frame events to the page's rows once it exists.
   useEffect(() => {
     const p = player.current;
     if (!loaded || !p) return;
-    const onFrame = (e: { detail: { frame: number } }) => light(cueAt(film.cues, e.detail.frame / FPS).metricKey);
+    // A frame delivered after Pause must not light the row again.
+    const onFrame = (e: { detail: { frame: number } }) =>
+      light(p.isPlaying() ? cueAt(film.cues, e.detail.frame / FPS).metricKey : undefined);
     const onStop = () => light(undefined);
     p.addEventListener("frameupdate", onFrame);
     p.addEventListener("pause", onStop);
@@ -87,35 +126,57 @@ export function Showcase({ film, total, transcript, hasAudio, children }: Showca
     };
   }, [loaded, film.cues, light]);
 
-  // Resolves false instead of throwing: a chunk can fail to load on a flaky network or after a
-  // redeploy, and the visitor must get a working retry rather than a dead button (see play()).
-  const load = useCallback(async () => {
-    try {
-      const [{ Player }, { ThesisFilm }] = await Promise.all([import("@remotion/player"), import("@/remotion/ThesisFilm")]);
-      setLoaded((current) => current ?? { Player, Film: ThesisFilm });
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+  // The Play button goes away. Keep keyboard focus and the controls in view on short screens.
+  useEffect(() => {
+    if (!onDemand || !started || !screen.current) return;
+    const frame = screen.current;
+    const column = frame.closest<HTMLElement>("#idea");
+    if (!column) return;
+    // Text wrapping and font changes can change the column height without a window resize.
+    // Outside the two-column layout top is auto, so there is no sticky inset to fit below.
+    const fit = () => {
+      const top = parseFloat(getComputedStyle(column).top);
+      column.toggleAttribute("data-fits", top + column.getBoundingClientRect().height <= document.documentElement.clientHeight);
+    };
+    const sizes = new ResizeObserver(() => {
+      setScreenWidth(frame.getBoundingClientRect().width);
+      fit();
+    });
+    sizes.observe(frame);
+    sizes.observe(column);
+    window.addEventListener("resize", fit);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener("resize", fit);
+      column.removeAttribute("data-fits");
+    };
+  }, [onDemand, started]);
+
+  const measured = screenWidth > 0;
+  useEffect(() => {
+    if (!measured || !screen.current) return;
+    screen.current.focus({ preventScroll: true });
+    screen.current.scrollIntoView({ block: "nearest" });
+  }, [measured]);
 
   // Fetch the player once the film is near the viewport, so pressing Play can start it inside
   // the click itself — browsers only allow sound from a direct user gesture, and a player that
   // mounts after an await has lost it (Remotion then mutes itself).
   useEffect(() => {
     const el = figure.current;
-    if (reduce || loaded || !el) return;
+    if (onDemand || paused || loaded || !el) return;
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         io.disconnect();
-        void load();
+        void loadFilm().then((film) => setLoaded((current) => current ?? film));
       }
     }, { rootMargin: "200px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [reduce, loaded, load]);
+  }, [paused, loaded, onDemand]);
 
   const play = async (e: React.MouseEvent) => {
+    if (pauseReason(onDemand)) return;
     // The bundler caches a failed chunk load for the life of the page, so a second import()
     // fails instantly (measured). A reload is the retry that works: it refetches after a network
     // blip, and after a redeploy it fetches HTML that points at the new chunk names.
@@ -130,28 +191,37 @@ export function Showcase({ film, total, transcript, hasAudio, children }: Showca
     }
     // Pressed before the player arrived (or after a failed prefetch): load it, then autoplay.
     // It may start muted; the player's own controls can unmute it.
+    pendingPlay.current = true;
     setLoading(true);
     setFailed(false);
     try {
-      if (await load()) {
+      const ready = await loadFilm();
+      if (!pendingPlay.current || pauseReason(onDemand)) return;
+      if (ready) {
+        setLoaded(ready);
         setAutoplayFallback(true);
         setStarted(true);
       } else {
         setFailed(true);
       }
     } finally {
+      pendingPlay.current = false;
       setLoading(false);
     }
   };
 
   const Player = loaded?.Player;
+  const width = portrait ? 720 : 960;
+  const sceneHeight = portrait ? 900 : 540;
+  // Convert the fixed control strip into composition pixels at this display scale.
+  const height = sceneHeight + (measured ? Math.round(controlsHeight * width / screenWidth) : 0);
 
   return (
-    <figure ref={figure} className="m-0" aria-label="Narrated film: a cheap decision first">
+    <figure ref={figure} className="showcase m-0" aria-label="Narrated film: a cheap decision first">
       {/* Controls first: the figure can be taller than the window while pinned, so the
           Play button must never sit below the diagram. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pb-3 pt-2 text-[13px] text-ink-2">
-        {!started && !reduce && (
+      <div className="film-controls flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pb-3 pt-2 text-[13px] text-ink-2">
+        {!started && !paused && (
           <button
             type="button"
             onClick={play}
@@ -166,20 +236,29 @@ export function Showcase({ film, total, transcript, hasAudio, children }: Showca
         </span>
         <span>
           {hasAudio ? "Narration: synthetic voice (Kokoro)." : "Captions only — narration to follow."}
-          {reduce && " Motion is off on this device; the diagram and the transcript carry the same content."}
+          {paused === "device" && " Motion is off on this device. The diagram and transcript cover the same material."}
+          {paused === "page" && !started && " Resume page motion to play the film."}
         </span>
       </div>
       {Player && loaded && (
-        <div data-film-player className="overflow-hidden rounded-[14px] bg-sheet" hidden={!started}>
+        <div
+          ref={screen}
+          tabIndex={onDemand ? -1 : undefined}
+          data-film-player
+          style={onDemand ? { maxWidth: `calc((var(--space) - ${controlsHeight}px) * ${width} / ${sceneHeight})` } : undefined}
+          className="overflow-hidden rounded-[14px] bg-sheet"
+          hidden={!started}
+        >
           <Player
             ref={player}
             component={loaded.Film}
-            inputProps={{ ...film, portrait }}
+            inputProps={{ ...film, portrait, sceneHeight }}
             durationInFrames={Math.ceil(total * FPS)}
             fps={FPS}
-            compositionWidth={portrait ? 720 : 960}
-            compositionHeight={portrait ? 900 : 540}
+            compositionWidth={width}
+            compositionHeight={height}
             controls
+            alwaysShowControls={onDemand}
             autoPlay={autoplayFallback}
             clickToPlay
             initialVolume={1} // without it the player would save the visitor's volume in their browser
@@ -191,6 +270,7 @@ export function Showcase({ film, total, transcript, hasAudio, children }: Showca
       {!started && children}
 
       <figcaption className="px-3 pb-2 pt-3 text-[13px] text-ink-2">
+        {started && onDemand && <details><summary>Pipeline diagram</summary>{children}</details>}
         <details>
           <summary className="cursor-pointer text-cond">Transcript</summary>
           <ol className="m-0 mt-2 grid gap-1.5 pl-5 text-[14px] text-ink">

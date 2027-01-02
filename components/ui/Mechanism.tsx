@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { To } from "@/components/tower/To";
 import { projectsById } from "@/content/projects";
 import type { ProjectIdentifier } from "@/content/types";
 
@@ -54,12 +55,13 @@ function Edge({ label }: { label?: string }) {
   );
 }
 
-export function Mechanism() {
+export function Mechanism({ directory = false }: { directory?: boolean }) {
+  const ProjectLink = directory ? To : Link;
   return (
     // The container is the wrapper, not the figure: a container query only matches ancestors, so
     // @max-[700px]:p-4 on the figure itself would never apply.
     <div className="@container">
-    <figure className="m-0 rounded-[14px] bg-sheet px-7 pb-4 pt-6 @max-[700px]:p-4" aria-labelledby="mechanism-caption">
+    <figure className="pipelines m-0 rounded-[14px] bg-sheet px-7 pb-4 pt-6 @max-[700px]:p-4" aria-labelledby="mechanism-caption">
       {PIPELINES.map((p, i) => {
         const project = projectsById[p.id];
         const metric = project.metrics.find((m) => m.label === p.gateMetric);
@@ -73,9 +75,9 @@ export function Mechanism() {
             className={`grid grid-cols-[170px_1fr] items-center gap-5 py-3.5 @max-[700px]:grid-cols-1 @max-[700px]:gap-2.5 ${i > 0 ? "border-t border-dashed border-rule" : ""}`}
           >
             <div className="font-cond text-[14px] text-ink-2">
-              <Link href={project.contentFunnelRoute} className="block font-serif text-[19px] font-medium text-ink no-underline hover:underline">
+              <ProjectLink href={project.contentFunnelRoute} className="block font-serif text-[19px] font-medium text-ink no-underline hover:underline">
                 {project.title}
-              </Link>
+              </ProjectLink>
               {team}
             </div>
             <ol className="m-0 flex list-none items-center p-0 @max-[700px]:flex-col @max-[700px]:items-stretch" aria-label={`${project.title} pipeline`}>
@@ -87,6 +89,7 @@ export function Mechanism() {
                 {p.gate}
                 <span className="block text-[13px] font-normal leading-snug text-cond">
                   <span className="fig">{metric.value}</span> {metric.label.toLowerCase()}
+                  {directory && <span className="test-context"> {metric.condition}</span>}
                 </span>
               </li>
               <Edge label={p.when} />

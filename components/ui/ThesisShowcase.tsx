@@ -13,7 +13,7 @@ import { spokenNumbersMatch } from "@/content/showcases/spoken";
  * project content (value and condition), so the client and the composition receive data,
  * never typed numbers. A script line naming a metric that no longer exists fails the build.
  */
-export function ThesisShowcase() {
+export function ThesisShowcase({ directory = false }: { directory?: boolean }) {
   const figures: Record<string, FilmFigure> = {};
   const lines = thesisFilm.lines.map((line, i) => {
     if (!("metric" in line) || !line.metric) return { scene: line.scene, text: line.text };
@@ -81,6 +81,7 @@ export function ThesisShowcase() {
 
   return (
     <Showcase
+      onDemand={directory}
       total={total}
       transcript={transcript}
       hasAudio={hasAudio}
@@ -91,7 +92,7 @@ export function ThesisShowcase() {
         closing: { kicker: "The point", line: "The expensive step runs", muted: "only when the cheap one asks for it." },
       }}
     >
-      <Mechanism />
+      <Mechanism directory={directory} />
     </Showcase>
   );
 }

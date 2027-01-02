@@ -5,7 +5,7 @@ import { disc } from "../../tower/pen";
 import { drawPrize, PRIZE_BOX } from "../../tower/prize";
 import { SHEET } from "../../tower/word";
 import { EXAMPLE } from "../../content/tower-facts";
-import { MAZE_BOX, paintBigMaze, paintBigMazeThread, paintClew, paintPlaster, paintSky as paintAboutSky, paintTrophy, PLASTER_BOX, SHELF_BOX, SKY_BOX, THREAD_BOX } from "./about";
+import { MAZE_BOX, paintBigMaze, paintClew, paintPlaster, paintSky as paintAboutSky, paintTrophy, PLASTER_BOX, SHELF_BOX, SKY_BOX } from "./about";
 import { paintBall, paintLatin, paintSheet } from "./planets";
 import { paintPrizeSheet } from "./prize";
 import { CLOUDS, paintClouds, paintFarPlanet, paintStars } from "./sky";
@@ -153,7 +153,6 @@ PICTURES.marble = {
 Object.assign(PICTURES, {
   "about-sky": { box: SKY_BOX, scale: 1, quality: 45, solid: true, paint: paintAboutSky },
   maze: { box: MAZE_BOX, scale: 1.4, quality: 52, paint: paintBigMaze },
-  "maze-rest": { box: THREAD_BOX, scale: 1.4, quality: 50, paint: paintBigMazeThread },
   plaster: { box: PLASTER_BOX, scale: 1, quality: 45, paint: paintPlaster },
   clew: { box: SHELF_BOX, scale: 2, quality: 58, paint: paintClew },
   trophy: { box: SHELF_BOX, scale: 2, quality: 58, paint: (o) => paintTrophy(o, paintLitPrize) },

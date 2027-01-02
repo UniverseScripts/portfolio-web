@@ -11,16 +11,26 @@ interface Size {
   into?: number;
   door?: "top" | "bottom";
 }
+interface Arc {
+  from: Point;
+  to: Point;
+  radius: number;
+  large: boolean;
+  clockwise: boolean;
+}
 export interface Labyrinth {
   /** from the door to the middle, seen from the middle */
   way: readonly Point[];
   /** the radius of the whole */
   rim: number;
+  /** The same way in circular arcs, for still artwork at any size. */
+  arcs: readonly Arc[];
 }
 export function labyrinth({ path, hall, into = 0.45, door = "top" }: Size): Labyrinth {
   /** the middle of ring `k`, counted from outside */
   const radius = (k: number) => hall + (8 - k) * path;
   const way: Point[] = [];
+  const arcs: Arc[] = [];
   const up = door === "top" ? -1 : 1;
   const put = (x: number, y: number) => {
     const last = way[way.length - 1];
@@ -31,7 +41,9 @@ export function labyrinth({ path, hall, into = 0.45, door = "top" }: Size): Laby
   const side = { A: -open(radius(1.5)), B: -open(radius(5.5)), C: open(radius(2.5)), D: open(radius(6.5)) };
   const around = (k: number, from: number, to: number) => {
     const end = from < to ? to - TAU : to + TAU;
+    const start = way.at(-1)!;
     for (let i = 0; i <= 420; i++) put(...polar(radius(k), mix(from, end, i / 420)));
+    arcs.push({ from: start, to: way.at(-1)!, radius: radius(k), large: true, clockwise: end < from });
   };
   const turn = (at: keyof typeof side, a: number, b: number, begin = 0) => {
     const th = side[at];
@@ -41,11 +53,15 @@ export function labyrinth({ path, hall, into = 0.45, door = "top" }: Size): Laby
     const d = th > 0 ? 1 : -1;
     const along = [-Math.cos(th) * d, Math.sin(th) * d];
     const sign = radius(a) > radius(b) ? 1 : -1;
-    for (let i = Math.round(begin * 60); i <= 60; i++) {
+    const first = Math.round(begin * 60);
+    let start = way.at(-1)!;
+    for (let i = first; i <= 60; i++) {
       const q = (i / 60) * Math.PI;
       const [c, s] = [Math.cos(q) * rho * sign, Math.sin(q) * rho];
       put(cx + out[0] * c + along[0] * s, cy + out[1] * c + along[1] * s);
+      if (i === first) start = way.at(-1)!;
     }
+    arcs.push({ from: start, to: way.at(-1)!, radius: rho, large: false, clockwise: d * sign > 0 });
   };
   const [cx, cy] = polar(radius(1.5), side.A);
   const [sin, cos] = [Math.sin(side.A), Math.cos(side.A)];
@@ -66,5 +82,5 @@ export function labyrinth({ path, hall, into = 0.45, door = "top" }: Size): Laby
   around(5, side.B, side.D);
   turn("D", 5, 8);
   for (let i = 1; i <= 30; i++) put(...polar(hall * (1 - (into * i) / 30), side.D + (((into / 0.45) * 0.5) * i) / 30)); // prettier-ignore
-  return { way, rim: radius(0.5) };
+  return { way, arcs, rim: radius(0.5) };
 }

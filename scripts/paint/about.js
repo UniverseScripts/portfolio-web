@@ -1,7 +1,6 @@
 // The wall of the About page: the labyrinth with a place for the portrait, and the ball from which the thread came.
 import { random } from "../../tower/kit";
 import { box, disc, grad, halo, line, lit, soft, star, TAU } from "../../tower/pen";
-import { maze } from "../../tower/rooms/maze";
 import { MAZE, MAZE_RIM, MAZE_WAY } from "../../tower/rooms/maze-facts";
 import { marble, WALL } from "./materials";
 import { paintMaze } from "./rooms/middle";
@@ -9,7 +8,6 @@ import { paintMaze } from "./rooms/middle";
 const [X, Y] = [MAZE.r, MAZE.r];
 /** There is room for the shadow at its lower right. */
 export const MAZE_BOX = { x: 0, y: 0, w: 2 * MAZE.r + 96, h: 2 * MAZE.r + 96 };
-export const THREAD_BOX = { x: 0, y: 0, w: 2 * MAZE.r, h: 2 * MAZE.r };
 export function paintBigMaze(o) {
   paintMaze(o, { x: X, y: Y, way: MAZE_WAY, rim: MAZE_RIM, path: MAZE.path, hall: MAZE.hall, seed: 77 });
   // the door: here the thread leaves, so the rim is open
@@ -34,7 +32,6 @@ export function paintBigMaze(o) {
     disc(o, X + Math.cos(a) * (r + 3.4), Y + Math.sin(a) * (r + 3.4), 1.5, "rgba(60,28,8,.7)");
   }
 }
-export const paintBigMazeThread = (o) => maze.move(o, 99, 1.2);
 
 /** The plaster behind it, with small bronze stars. It goes on in one colour where the picture ends. */
 export const SKY_BOX = { x: 0, y: 0, w: 1600, h: 1100 };

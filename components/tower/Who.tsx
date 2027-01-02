@@ -3,7 +3,8 @@ import { who } from "@/content/about";
 import { CV } from "@/content/addresses";
 import { EMAIL, GITHUB, LINKEDIN } from "@/content/contact";
 import { PICTURES } from "@/content/tower-pictures";
-import { MAZE } from "@/tower/rooms/maze-facts";
+import type { Point } from "@/tower/kit";
+import { MAZE, MAZE_ARCS, MAZE_WAY } from "@/tower/rooms/maze-facts";
 import { Cabin } from "./Cabin";
 import { To } from "./To";
 
@@ -14,15 +15,31 @@ const LOOK = {
   "--frame": `${(((MAZE.r - FRAME) / SIZE) * 100).toFixed(3)}%`,
 } as CSSProperties;
 
+/** A static copy of the gold thread. Use the very same turns as the canvas, from the door to the portrait. */
+const point = ([x, y]: Point) => `${x.toFixed(3)} ${y.toFixed(3)}`;
+const THREAD = [
+  `M${point([MAZE_WAY[0][0], MAZE.r])} L${point(MAZE_WAY[0])} L${point(MAZE_ARCS[0].from)}`,
+  ...MAZE_ARCS.map(({ to, radius, large, clockwise }) => `A${radius} ${radius} 0 ${+large} ${+clockwise} ${point(to)}`),
+  `L${point(MAZE_WAY.at(-1)!)}`,
+].join(" ");
+
 /** The room in the middle of the labyrinth, and who is there. */
 export function Who() {
-  const [maze, rest, portrait] = [PICTURES.maze, PICTURES["maze-rest"], PICTURES.portrait];
+  const [maze, portrait] = [PICTURES.maze, PICTURES.portrait];
   return (
     <section className="who" aria-labelledby="who" data-t="scene" style={LOOK}>
       <div className="disc">
         {/* eslint-disable @next/next/no-img-element -- painted, see scripts/paint */}
         <img className="maze" src={maze.src} width={maze.width} height={maze.height} style={{ width: `${((MAZE.r * 2 + 96) / SIZE) * 100}%` }} alt="" fetchPriority="high" />
-        <img className="rest" src={rest.src} width={rest.width} height={rest.height} alt="" loading="lazy" />
+        <svg className="rest" aria-hidden="true" viewBox={`-${MAZE.r} -${MAZE.r} ${SIZE} ${SIZE}`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <defs>
+            <path id="maze-way" d={THREAD} />
+          </defs>
+          <use href="#maze-way" stroke="#ffaa28" strokeWidth="19" strokeOpacity=".15" />
+          <use href="#maze-way" stroke="#6d4104" strokeWidth="8.4" />
+          <use href="#maze-way" stroke="#ffc22e" strokeWidth="6.4" />
+          <use href="#maze-way" stroke="#fff3c4" strokeWidth="2" transform="translate(-.9 -1.4)" />
+        </svg>
         <canvas className="moving" data-t="moving" data-room="maze" data-wide={SIZE} aria-hidden="true" />
         <span className="portrait">
           <img src={portrait.src} width={portrait.width} height={portrait.height} alt={who.picture} fetchPriority="high" />

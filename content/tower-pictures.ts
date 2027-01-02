@@ -13,7 +13,6 @@ export const PICTURES = {
   "marble": { src: "/tower/marble.9866c8e7.avif", width: 930, height: 720 },
   "about-sky": { src: "/tower/about-sky.a82dbba7.avif", width: 1600, height: 1100 },
   "maze": { src: "/tower/maze.2f872fa3.avif", width: 1568, height: 1568 },
-  "maze-rest": { src: "/tower/maze-rest.4c096f37.avif", width: 1434, height: 1434 },
   "plaster": { src: "/tower/plaster.5d01dc3d.avif", width: 1000, height: 800 },
   "clew": { src: "/tower/clew.7ff58557.avif", width: 760, height: 660 },
   "trophy": { src: "/tower/trophy.9e17d9a9.avif", width: 760, height: 660 },

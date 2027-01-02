@@ -55,7 +55,7 @@ export function FloorSection({ floor: { id, words }, n }: { floor: Floor; n: 1 |
           wide={[`floor-${n}`, `floor-${n}-large`]}
           phone={`phone-${n}`}
           phoneSize="min(100vw, max(390px, 58.7vh))"
-          alt={words.picture}
+          alt=""
         />
       </div>
       <div className="room" style={place}>

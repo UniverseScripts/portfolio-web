@@ -46,8 +46,13 @@ export function watchMotion(signal: AbortSignal, apply: (motion: Motion) => void
   const show = (event: PageTransitionEvent) => {
     if (!event.persisted) return;
     away = false;
+    // The query can switch off just before pagehide. On return it already has its
+    // restored value, but Chrome may deliver the change event after pageshow.
+    const wasReduced = reduced;
+    reduced = media.matches;
     const choice = read();
     if (choice !== previous && (choice === "on" || choice === "off" || choice === "still")) apply(choice);
+    else if (choice === null && reduced && !wasReduced) apply("off");
   };
   const change = () => {
     if (away || reduced === media.matches) return;

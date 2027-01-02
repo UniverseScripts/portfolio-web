@@ -31,6 +31,7 @@ interface Moving {
   top: number;
   height: number;
   since: number;
+  steady: number;
   waits: number;
   fresh: boolean;
 }
@@ -177,6 +178,7 @@ export function start(leave: AbortSignal) {
     top: 0,
     height: 1,
     since: -1,
+    steady: 0,
     waits: 0,
     fresh: true,
   }));
@@ -214,8 +216,15 @@ export function start(leave: AbortSignal) {
       const seen = (Math.min(r.top + r.height, y + high) - Math.max(r.top, y)) / r.height;
       if (seen <= 0 || !r.room) continue;
       if (r.since < 0 && (seen > ENOUGH || mode === "paused")) {
-        r.since = 0;
-        r.scene.classList.add("here");
+        // Let the portrait and the first canvas paint before starting the thread's clock. On a cold
+        // browser the first few frames can be long. A pause or a slow screen must never leave it waiting.
+        r.steady = !r.fresh && dt <= 1 / 30 ? r.steady + 1 : 0;
+        if (mode === "plays" && r.steady < 3 && performance.now() - begun < 450) {
+          busy = true;
+        } else {
+          r.since = 0;
+          r.scene.classList.add("here");
+        }
       } else if (r.since >= 0 && mode === "plays") r.since += dt;
       r.waits += dt;
       const runs = mode === "plays" && r.since >= 0;

@@ -1,17 +1,15 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { contests, internship, pyrium, solo, story } from "@/content/about";
 import { certificateRegistry } from "@/content/certifications";
 import { PICTURES } from "@/content/tower-pictures";
-import { MAZE, MAZE_EXIT } from "@/tower/rooms/maze-facts";
 import { To } from "./To";
 
-const LOOK = { "--size": 2 * MAZE.r, "--exit": MAZE_EXIT.x.toFixed(2), "--marble": `url(${PICTURES.marble.src})` } as CSSProperties;
 type Name = keyof typeof story.chapters;
 
 /** The thread comes in on one side, runs over the chapter, goes around a peg and down to the next one. */
-function Line() {
+function Line({ end = false }: { end?: boolean }) {
   return (
-    <span className="line" aria-hidden="true">
+    <span className={end ? "line end" : "line"} data-t="leg" aria-hidden="true">
       <i className="thread along" data-t="along" />
       <i className="thread down" data-t="down" />
       <i className="turn in" />
@@ -25,7 +23,7 @@ function Chapter({ name, children }: { name: Name; children: ReactNode }) {
   const { when, title, text, ...rest } = story.chapters[name];
   const more = "more" in rest ? rest.more : undefined;
   return (
-    <li className={`chapter ${name}`} data-t="leg">
+    <li className={`chapter ${name}`}>
       <Line />
       <div className="told">
         <p className="tag">
@@ -41,6 +39,7 @@ function Chapter({ name, children }: { name: Name; children: ReactNode }) {
           </p>
         )}
       </div>
+      {name === "degree" && <Line end />}
       <div className="thing">{children}</div>
     </li>
   );
@@ -67,7 +66,7 @@ function Shelf({ picture, alt }: { picture: "trophy" | "clew"; alt: string }) {
 /** What he did, from the newest to the oldest, along the thread that leads out of the labyrinth. */
 export function Story() {
   return (
-    <section className="story" aria-labelledby="story" data-t="story" style={LOOK}>
+    <section className="story" aria-labelledby="story" data-t="story">
       <div className="intro" data-t="leg">
         <i className="thread down" data-t="down" aria-hidden="true" />
         <h2 id="story">{story.title}</h2>

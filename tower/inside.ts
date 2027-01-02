@@ -39,13 +39,16 @@ interface Moving {
 interface Leg {
   e: HTMLElement;
   along: HTMLElement | null;
-  down: HTMLElement | null;
-  /** from the top of the page */
+  down: HTMLElement;
+  /** top of the first bend on the page, and length of the straight drop after the last bend */
   top: number;
   height: number;
   /** where the thread comes in, and where it goes down */
   from: number;
   to: number;
+  /** radius of each turn, and distance across the wall including the two quarter circles */
+  bend: number;
+  across: number;
   /** how much thread lies before this piece */
   before: number;
 }
@@ -56,12 +59,27 @@ const READS = 0.62;
 /** Seconds that it takes to catch up. */
 const LAG = 0.13;
 
+/** Centre of the thread, following the same two quarter circles as the pegs on the wall. */
+function onThread({ from, to, top, bend, across }: Leg, distance: number) {
+  if (distance >= across) return [to, top + 2 * bend + distance - across];
+  const way = Math.sign(to - from);
+  const turn = (Math.PI / 2) * bend;
+  if (distance < turn) {
+    const angle = distance / bend;
+    return [from + way * bend * (1 - Math.cos(angle)), top + bend * Math.sin(angle)];
+  }
+  if (distance > across - turn) {
+    const angle = (across - distance) / bend;
+    return [to - way * bend * (1 - Math.cos(angle)), top + bend * (2 - Math.sin(angle))];
+  }
+  return [from + way * (bend + distance - turn), top + bend];
+}
+
 /** The star on the thread. Everything is measured anew when the page changes its size. */
 function follow(story: HTMLElement) {
   const walker = story.querySelector<HTMLElement>('[data-t="walker"]')!;
   let legs: Leg[] = [];
-  let corner = { x: 0, y: 0 };
-  let long = 0;
+  let origin = 0;
   /** how far it has come, and how far it should be */
   let at = -1;
   let goal = 0;
@@ -70,18 +88,22 @@ function follow(story: HTMLElement) {
   return {
     measure() {
       const wall = story.getBoundingClientRect();
-      corner = { x: wall.left, y: wall.top + scrollY };
-      long = 0;
+      origin = wall.top + scrollY;
+      at = -1;
+      let long = 0;
       let x: number | undefined;
-      legs = [...story.querySelectorAll<HTMLElement>('[data-t="leg"]')].map((e) => {
-        const [along, down] = ["along", "down"].map((name) => e.querySelector<HTMLElement>(`[data-t="${name}"]`));
-        const box = e.getBoundingClientRect();
-        const line = along?.getBoundingClientRect();
-        const fall = down!.getBoundingClientRect();
+      const pieces = [...story.querySelectorAll<HTMLElement>('[data-t="leg"]')].filter((e) => e.getClientRects().length);
+      legs = pieces.map((e) => {
+        const along = e.querySelector<HTMLElement>('[data-t="along"]');
+        const down = e.querySelector<HTMLElement>('[data-t="down"]')!;
+        const fall = down.getBoundingClientRect();
         const to = fall.left + fall.width / 2 - wall.left;
-        const from = line?.width ? (x ?? to) : to;
-        const leg = { e, along, down, top: box.top + scrollY, height: fall.bottom - box.top, from, to, before: long };
-        long += Math.abs(to - from) + leg.height;
+        const from = along?.offsetWidth ? (x ?? to) : to;
+        const bend = from === to ? 0 : fall.top - e.getBoundingClientRect().top;
+        const across = Math.abs(to - from) - 2 * bend + Math.PI * bend;
+        const top = fall.top + scrollY - 2 * bend;
+        const leg = { e, along, down, top, height: fall.height, from, to, bend, across, before: long };
+        long += across + fall.height;
         x = to;
         return leg;
       });
@@ -90,36 +112,36 @@ function follow(story: HTMLElement) {
     aim(y: number, high: number) {
       const line = y + high * READS;
       const leg = legs.findLast((l) => l.top <= line) ?? legs[0];
-      const k = clamp((line - leg.top) / leg.height);
-      const wide = Math.abs(leg.to - leg.from);
-      const first = wide ? clamp(k / ALONG) : 1;
-      const then = wide ? clamp((k - ALONG) / (1 - ALONG)) : k;
-      goal = leg.before + wide * first + leg.height * then;
+      const k = clamp((line - leg.top) / (leg.height + 2 * leg.bend));
+      const first = leg.across ? clamp(k / ALONG) : 1;
+      const then = leg.across ? clamp((k - ALONG) / (1 - ALONG)) : k;
+      goal = leg.before + leg.across * first + leg.height * then;
     },
     /** One step. Says whether it is still on its way. */
     step(dt: number) {
       const next = at < 0 || Math.abs(goal - at) < 0.4 ? goal : mix(at, goal, 1 - Math.exp(-dt / LAG));
       if (next === at) return false;
       at = next;
-      let place = [0, 0];
       for (const l of legs) {
-        const wide = Math.abs(l.to - l.from);
         const gone = at - l.before;
-        const [k, d] = [wide ? clamp(gone / wide) : Number(gone > 0), clamp((gone - wide) / l.height)];
-        light(l.along, k);
-        light(l.down, d);
-        l.e.classList.toggle("begun", gone > 0);
-        l.e.classList.toggle("turned", gone > wide);
-        if (gone >= 0) place = [mix(l.from, l.to, k), l.top - corner.y + d * l.height];
+        if (l.across) {
+          const turn = (Math.PI / 2) * l.bend;
+          light(l.along, clamp((gone - turn) / (l.across - 2 * turn)));
+          l.e.classList.toggle("begun", gone > 0);
+          l.e.classList.toggle("turned", gone >= l.across - turn);
+        }
+        light(l.down, clamp((gone - l.across) / l.height));
       }
-      walker.style.transform = `translate(${place[0].toFixed(1)}px, ${place[1].toFixed(1)}px) rotate(${(at * 0.7).toFixed(1)}deg)`;
+      const leg = legs.findLast((l) => at >= l.before)!;
+      const [x, y] = onThread(leg, at - leg.before);
+      walker.style.transform = `translate(${x.toFixed(1)}px, ${(y - origin).toFixed(1)}px) rotate(${(at * 0.7).toFixed(1)}deg)`;
       return at !== goal;
     },
     /** The whole thread shines. */
     rest() {
       at = -1;
-      for (const l of legs) for (const e of [l.along, l.down]) e?.style.removeProperty("--lit");
-      for (const l of legs) l.e.classList.add("begun", "turned");
+      // A turn hidden in landscape can be visible again if the phone turns while paused.
+      for (const e of story.querySelectorAll<HTMLElement>(".thread")) e.style.removeProperty("--lit");
     },
   };
 }

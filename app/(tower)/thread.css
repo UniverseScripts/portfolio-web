@@ -6,12 +6,10 @@
   position: absolute;
   z-index: 1;
   --lit: 1;
-  border-radius: 9px;
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
     will-change: transform;
   }
   &.down,

@@ -201,21 +201,6 @@
     --to: var(--hem);
     --way: 1;
   }
-  .line {
-    .along,
-    .turn,
-    .peg.off {
-      display: none;
-    }
-    .down {
-      top: 0;
-      bottom: 0;
-    }
-    .peg.in {
-      left: var(--hem);
-      top: 21px;
-    }
-  }
   .more a {
     display: inline-block;
     padding: 3px 0;
@@ -424,6 +409,56 @@
   margin: 0 auto;
 }
 
+/* The ball covers the end of the thread as the star reaches it. */
+.tower .degree .shelf {
+  position: relative;
+  z-index: 4;
+}
+@media (width < 640px) {
+  .tower .story .line:not(.end) {
+    .along,
+    .turn,
+    .peg.off {
+      display: none;
+    }
+    .down {
+      top: 0;
+      bottom: 0;
+    }
+    .peg.in {
+      left: var(--hem);
+      top: 21px;
+    }
+  }
+  /* One leg beside the text, then a short one to the centre of the shelf. Both follow the rows as text wraps. */
+  .tower .story .degree {
+    display: grid;
+    grid-template-rows: auto auto;
+    padding: 0;
+    .told {
+      padding: 0 18px 32px var(--inset);
+    }
+    .thing {
+      margin-top: 0;
+      padding: 20px 18px 0 var(--inset);
+    }
+    .line:not(.end) {
+      grid-row: 1 / 2;
+      .down {
+        bottom: var(--bend);
+      }
+    }
+    .end {
+      grid-row: 2;
+      --to: calc(50% + (var(--inset) - 18px) / 2);
+      .down {
+        height: 46px;
+        bottom: auto;
+      }
+    }
+  }
+}
+
 /* the floor of this room is the ceiling of the next one */
 .tower .ledge {
   display: block;
@@ -493,22 +528,8 @@
         --from: var(--enter);
       }
     }
-    .line {
-      .along,
-      .turn {
-        display: block;
-      }
-      .peg.off {
-        display: block;
-      }
-      .down {
-        top: var(--bend);
-        bottom: var(--bend);
-      }
-      .peg.in {
-        left: calc(var(--from) + var(--bend) * var(--way));
-        top: calc(-1 * var(--bend));
-      }
+    .end {
+      display: none;
     }
     .thing {
       margin-top: calc(70 * var(--k));
@@ -545,10 +566,6 @@
       .down {
         bottom: auto;
         height: calc(120 * var(--k));
-      }
-      .thing {
-        position: relative;
-        z-index: 2;
       }
     }
   }

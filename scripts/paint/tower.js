@@ -172,13 +172,8 @@ function frieze(o, xa, xb, name, cx, seed) {
   say(o, name, cx + 1, 109.5, 40, "rgba(255,255,250,.85)", cut);
   say(o, name, cx, 108, 40, "#6e4a33", cut);
 }
-/** One floor, standing still, seen from its upper left corner. A phone sees a bit of the shaft beside the room, and there the
- * planet has no dock: it stands in the band above. */
-export function paintFloor(o, i, room, docks = true) {
-  if (i === 8) return paintLast(o, room);
-  const R = isRight(i);
-  o.save();
-  o.translate(roomLeft(i), 0);
+/** Both the lift and the other rooms on the same floor use this slice of the wall. */
+export function paintRoom(o, i, room) {
   o.beginPath();
   o.rect(0, 0, ROOM.w, ROOM.h);
   o.clip();
@@ -186,6 +181,16 @@ export function paintFloor(o, i, room, docks = true) {
   if (room.lamp !== 0) light(o, room.lamp, 132, room.glow);
   room.still(o);
   if (room.lamp !== 0) lampAt(o, room.lamp);
+}
+
+/** One floor, standing still, seen from its upper left corner. A phone sees a bit of the shaft beside the room, and there the
+ * planet has no dock: it stands in the band above. */
+export function paintFloor(o, i, room, docks = true) {
+  if (i === 8) return paintLast(o, room);
+  const R = isRight(i);
+  o.save();
+  o.translate(roomLeft(i), 0);
+  paintRoom(o, i, room);
   o.restore();
   outerWall(o, R ? WIDTH - 36 : 0);
   const xa = R ? 0 : SHAFT.x + SHAFT.half;

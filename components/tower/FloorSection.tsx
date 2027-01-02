@@ -1,9 +1,7 @@
-import type { CSSProperties } from "react";
 import { projectsById } from "@/content/projects";
 import { measured, type Floor, type Way } from "@/content/tower";
-import { PICTURES } from "@/content/tower-pictures";
-import { boxOf, cutOf, isRight } from "@/tower/places";
-import { Picture } from "./Picture";
+import { isRight } from "@/tower/places";
+import { FloorArt } from "./FloorArt";
 import { To } from "./To";
 
 function Ways({ ways }: { ways: readonly Way[] }) {
@@ -29,15 +27,6 @@ function Ways({ ways }: { ways: readonly Way[] }) {
 
 /** Floor `n`, counted from 1. An ordinary section of the page: a picture of the floor, what moves in it, and its words. */
 export function FloorSection({ floor: { id, words }, n }: { floor: Floor; n: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 }) {
-  const rest = PICTURES[`rest-${n}`];
-  // where a phone's picture shows the part that moves
-  const [box, cut] = [boxOf(n), cutOf(n)];
-  const place = {
-    "--cut-x": ((box.x - cut.x) * cut.z).toFixed(2),
-    "--cut-y": ((box.y - cut.y) * cut.z).toFixed(2),
-    "--cut-w": (box.w * cut.z).toFixed(2),
-    "--cut-h": (box.h * cut.z).toFixed(2),
-  } as CSSProperties;
   const project = "project" in words ? projectsById[words.project] : null;
   const metric = "project" in words && words.measured ? measured(words.project, words.measured) : null;
   return (
@@ -48,23 +37,7 @@ export function FloorSection({ floor: { id, words }, n }: { floor: Floor; n: 1 |
       aria-labelledby={`${id}-title`}
       data-t="floor"
     >
-      {/* Keep the description in the accessibility tree while the picture waits below the fold. */}
-      <div className="mural" role="img" aria-label={words.picture}>
-        <Picture
-          className="picture"
-          wide={[`floor-${n}`, `floor-${n}-large`]}
-          phone={`phone-${n}`}
-          phoneSize="min(100vw, max(390px, 58.7vh))"
-          alt=""
-        />
-      </div>
-      <div className="room" style={place}>
-        {/* Painted, see scripts/paint: what moves here, at rest. For everybody without motion. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="rest" src={rest.src} width={rest.width} height={rest.height} alt="" loading="lazy" />
-        <canvas className="moving" data-t="moving" data-floor={n} aria-hidden="true" />
-        <span className="dark" />
-      </div>
+      <FloorArt n={n} picture={words.picture} />
       <div className="hall">
         <div className="words">
           <h2 id={`${id}-title`}>

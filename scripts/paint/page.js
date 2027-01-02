@@ -1,5 +1,5 @@
 // Runs in the browser that paints: knows every picture of the tower, and paints one of them when it is asked to.
-import { boxOf, cutOf, DOCK, FLOOR, isRight, PHONE, SHAFT, SMALL, WIDTH } from "../../tower/places";
+import { boxOf, cutOf, DOCK, FLOOR, isRight, PHONE, ROOM, SHAFT, SMALL, WIDTH } from "../../tower/places";
 import { drawOpening } from "../../tower/opening";
 import { disc } from "../../tower/pen";
 import { drawPrize, PRIZE_BOX } from "../../tower/prize";
@@ -11,7 +11,11 @@ import { paintPrizeSheet } from "./prize";
 import { CLOUDS, paintClouds, paintFarPlanet, paintStars } from "./sky";
 import { marble } from "./materials";
 import { paintRing as paintBinding, paintSchoolWall, paintStylus, paintSun, paintTablet, RING_BOX, STYLUS_BOX, SUN_BOX, TABLET, WALL_BOX } from "./school";
-import { paintFloor, paintFoot, paintPhoneRoof, paintRoof } from "./tower";
+import { paintFloor, paintFoot, paintPhoneRoof, paintRoof, paintRoom } from "./tower";
+import { furniture } from "./exhibits";
+import { exhibits, roomFor } from "../../tower/gallery";
+import { gestures } from "../../tower/rooms/exhibits";
+import { AT_REST } from "../../tower/motion";
 import { room as architecture } from "./rooms/architecture";
 import { room as services } from "./rooms/services";
 import { room as traffic } from "./rooms/traffic";
@@ -33,7 +37,7 @@ function paintRest(o, i) {
   o.beginPath();
   o.rect(0, 0, w, h);
   o.clip();
-  ROOMS[i].move(o, 99, 1.2, FACTS);
+  ROOMS[i].move(o, ...AT_REST, FACTS);
   o.restore();
 }
 /** The planet of a floor in its dock. On the last floor it stands beside the labyrinth. */
@@ -195,6 +199,24 @@ for (let i = 1; i <= 8; i++)
     quality: 58,
     paint: (o) => paintRest(o, i),
   };
+
+// The same 636 × 780 opening on a phone and on a large screen. The rest of the floor is already in the lift.
+for (const id of exhibits) {
+  const box = { x: 0, y: 0, ...ROOM };
+  PICTURES[`exhibit-${id}`] = {
+    box, scale: 1.5, quality: 58, solid: true, paint: (o) => paintRoom(o, roomFor(id), furniture[id]),
+  };
+  // A flattened still costs less than fetching the wall and a transparent layer of fire or lamplight.
+  PICTURES[`pose-${id}`] = {
+    ...PICTURES[`exhibit-${id}`],
+    paint: (o) => {
+      o.save();
+      paintRoom(o, roomFor(id), furniture[id]);
+      o.restore();
+      gestures[id].move(o, ...AT_REST, FACTS);
+    },
+  };
+}
 
 export const names = Object.keys(PICTURES);
 /** One picture without any loss. paint.mjs makes it small, at the quality that stands in the list. */

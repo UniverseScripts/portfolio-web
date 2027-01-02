@@ -1,13 +1,16 @@
 // The pages inside the tower. One or two pictures move there, and on the About page a star follows the thread. Whatever is
 // missing or too slow leaves the page as it is without motion: still pictures, and a thread that shines all the way.
 import { EXAMPLE } from "@/content/tower-facts";
+import { exhibits } from "./gallery";
 import { clamp, mix } from "./kit";
 import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember, watchMotion } from "./motion";
 import { setFamily } from "./pen";
 import type { Facts, Room } from "./rooms/room";
 
 /** The code of a room comes only with a page that shows it. */
-const ROOMS: Record<string, () => Promise<Room>> = {
+const ROOMS: Record<string, (canvas: HTMLCanvasElement) => Promise<Room>> = {
+  prize: (canvas) => import("./prize").then((m) => m.rooftop(canvas.dataset.sheet!)),
+  ...Object.fromEntries(exhibits.map((id) => [id, () => import("./rooms/exhibits").then((m) => m.gestures[id])])),
   maze: () => import("./rooms/maze").then((m) => m.maze),
   architecture: () => import("./rooms/architecture").then((m) => m.architecture),
   services: () => import("./rooms/services").then((m) => m.services),
@@ -317,7 +320,7 @@ export function start(leave: AbortSignal) {
     if (furnished) return;
     furnished = true;
     for (const r of rooms)
-      ROOMS[r.canvas.dataset.room!]().then(
+      ROOMS[r.canvas.dataset.room!](r.canvas).then(
         (room) => {
           r.room = room;
           changed = true;

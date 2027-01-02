@@ -1,3 +1,4 @@
+import { PROJECTS } from "./addresses";
 import { EMAIL, GITHUB, LINKEDIN } from "./contact";
 import { allProjects, projectsById } from "./projects";
 import { EXAMPLE } from "./tower-facts";
@@ -54,7 +55,7 @@ export function measured(project: ProjectIdentifier, label: string): Metric {
   return metric;
 }
 
-const ALL: Way = { text: `All ${allProjects.length} projects`, href: "/#work" };
+export const ALL: Way = { text: `All ${allProjects.length} projects`, href: PROJECTS };
 
 /** From the top down, in the order of the letters in tower/word.ts. */
 export const floors = [

@@ -1,0 +1,555 @@
+.tower.project {
+  --night: #210b1c;
+  --chisel: #684128;
+  --gutter: clamp(18px, 6vw, 94px);
+  --gap: clamp(32px, 3.8vw, 64px);
+  --paper: #f0dfbf;
+  background: var(--night);
+
+  dl, dd, figure, ol { margin: 0; }
+  h1, h2, p, dd, a { overflow-wrap: anywhere; }
+  .landing, .departure {
+    background:
+      linear-gradient(var(--veil, transparent), var(--veil, transparent)),
+      var(--stars) 50% 0 / 760px 700px,
+      radial-gradient(ellipse at 50% 45%, var(--glow, #542033) 0, var(--night) 77%);
+  }
+  .landing { padding-top: var(--bar); }
+  .floor:last-of-type { min-height: 0; }
+  .floor::before { content: none; }
+  .cabin:focus-visible {
+    outline-color: var(--dark);
+    outline-offset: -5px;
+  }
+  .return {
+    --w: min(290px, 82vw);
+    --h: clamp(43px, 46 * var(--p), 55px);
+    display: grid;
+    align-items: center;
+    min-height: var(--h);
+    height: auto;
+    line-height: 1.1;
+    text-wrap: balance;
+    left: calc(50% - var(--w) / 2);
+    top: calc(400 * var(--p) - 12px);
+    z-index: 1;
+    font-size: clamp(18px, 20 * var(--p), 22px);
+    .sign {
+      padding: 0.18em calc(var(--h) * 0.13) 0.18em calc(var(--h) * 0.88);
+    }
+  }
+  .words {
+    container-type: inline-size;
+    padding: calc(40px + 30 * var(--p)) 0 44px;
+    width: min(100% - 2 * var(--gutter), max(350px, 370 * var(--p)));
+    font-size: clamp(16px, 16 * var(--p), 20px);
+    line-height: 1.36;
+    isolation: isolate;
+  }
+  .words::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 36px -2% 24px;
+    background: rgb(28 5 20 / 0.76);
+    border-radius: 14px;
+    box-shadow: 0 0 45px 24px rgb(28 5 20 / 0.76);
+  }
+  .words .floor-name {
+    margin: 0 0 0.5em;
+    font-size: max(15px, 0.85em);
+    font-stretch: 106%;
+    font-weight: 660;
+    color: var(--soft);
+  }
+  h1 {
+    font-size: 14cqi;
+    font-stretch: 108%;
+    letter-spacing: -0.044em;
+    line-height: 1.04;
+    &.long-name {
+      font-size: 11.65cqi;
+      font-stretch: 100%;
+    }
+  }
+  .words .one-line {
+    margin: 0.75em 0 1em;
+    font-size: 1.08em;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  .who-made {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.48em 0.95em;
+    border-top: 1px solid var(--line);
+    padding-top: 0.85em;
+    font-size: max(15px, 0.91em);
+    div {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+    dt {
+      font-weight: 630;
+      color: var(--soft);
+    }
+    @container (width < 305px) {
+      grid-template-columns: 1fr;
+      div { grid-template-columns: 1fr; gap: 2px; }
+    }
+  }
+  .words :is(.team, .example) {
+    font-size: max(15px, 0.85em);
+    color: var(--ink);
+    margin-top: 0.65em;
+  }
+  .team::before {
+    content: "";
+    display: inline-block;
+    width: 0.47em;
+    height: 0.47em;
+    margin-right: 0.46em;
+    vertical-align: 0.065em;
+    border-radius: 50%;
+    background: #d9292f;
+    box-shadow: 0 0 0 1px #ffcca7;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em 1.2em;
+    margin-top: 0.9em;
+    font-weight: 680;
+  }
+  :is(.actions, .poster) a, .directory {
+    padding: 0.22em 0;
+    color: var(--ink);
+    text-decoration: underline 2px var(--line);
+    text-underline-offset: 0.26em;
+    &:hover { color: var(--sun); }
+  }
+
+  /* The inscription supports the plinth. Taller text lifts the prize, clear of both parapets. */
+  .rooftop {
+    .summit {
+      position: relative;
+      width: calc(390 * var(--p));
+      margin: 0 auto;
+      padding: calc(20 * var(--p)) 0 calc(114 * var(--p));
+    }
+    .parapet {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      img { width: 100%; height: auto; }
+    }
+    .cauldron {
+      position: relative;
+      text-align: center;
+    }
+    .bronze {
+      position: relative;
+      width: 76%;
+      aspect-ratio: 280 / 230;
+      margin: 0 auto -5.4%;
+      z-index: 1;
+      img, canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    figcaption {
+      position: relative;
+      width: 88%;
+      margin: 0 auto;
+      padding: 0.86em 1em;
+      background: var(--marble) center / 420px auto var(--paper);
+      box-shadow: inset 0 3px #fff2d7, inset 0 -3px #9f7854, 0 4px 4px #35141a6b;
+      font-size: clamp(15px, 17 * var(--p), 22px);
+      line-height: 1.3;
+      font-weight: 600;
+      text-wrap: balance;
+      color: var(--carved);
+    }
+    .return { top: auto; bottom: calc(41 * var(--p)); }
+    .words { padding-top: 30px; }
+  }
+}
+
+/* The fixed part of a new exhibit is also in its still. Only request it separately if the scene moves. */
+html.tall:not(.still) .tower.project .furnished .moving,
+html.drawn .tower.project .furnished .moving {
+  background: var(--wall) var(--furniture) center / 100% 100% no-repeat;
+}
+.tower.project .furnished .rest { background: var(--wall); }
+
+/* Use the room beside the text on portrait tablets too, before it can fill the whole first screen. */
+@media (min-aspect-ratio: 11/10) and (max-width: 999.9px), (min-aspect-ratio: 11/10) and (max-height: 560.9px),
+  (min-width: 704px) and (aspect-ratio < 11/10) {
+  .tower.project {
+    .landing { --p: min(max(0.5px, (100svh - 104px) / 400), 44vw / 390, 1.25px); }
+    .floor {
+      display: grid;
+      grid-template-columns: calc(390 * var(--p)) minmax(0, 1fr);
+      padding-bottom: 18px;
+      align-items: start;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .room { left: 0; }
+    .floor:last-of-type { min-height: calc(400 * var(--p) + 80px); }
+    .return {
+      --w: calc(344 * var(--p));
+      --h: 42px;
+      top: calc(400 * var(--p) - 4px);
+      left: calc(195 * var(--p) - var(--w) / 2);
+      font-size: clamp(15px, 24 * var(--p), 22px);
+    }
+    .words, .rooftop .words {
+      width: auto;
+      margin: 0;
+      justify-self: stretch;
+      padding: 24px clamp(16px, 3.6vw, 45px);
+      font-size: 16px;
+      grid-column: 2;
+    }
+    .words::before {
+      inset: 12px 2vw;
+      border-radius: 12px;
+      box-shadow: 0 0 24px 8px rgb(28 5 20 / 0.76);
+    }
+    h1 {
+      font-size: min(13.8cqi, 50px);
+      &.long-name { font-size: min(11.5cqi, 47px); }
+    }
+    .rooftop {
+      .summit { padding-bottom: max(85px, 114 * var(--p)); }
+      .return { bottom: calc(30 * var(--p)); }
+      figcaption { font-size: 15px; padding: 0.62em; }
+    }
+  }
+}
+
+/* Hold the illustration and the shaft in the same place as the floor in the lift. */
+@media (min-width: 1000px) and (min-height: 561px) and (min-aspect-ratio: 11/10) {
+  .tower.project {
+    .landing { padding-top: var(--rest); }
+    .floor, .floor:last-of-type {
+      height: auto;
+      min-height: calc(844 * var(--u));
+    }
+    .mural {
+      container: camera / size;
+      position: absolute;
+      inset: 0;
+      height: auto;
+      .picture { height: calc(844 * var(--u)); }
+    }
+    /* If extra line spacing makes the hall taller than its 1600 × 844 painting,
+     * end the step at the shaft so the last links still stand on the sky. */
+    @container camera (aspect-ratio < 1.89) {
+      .left .picture { clip-path: polygon(0 0, 100% 0, 100% 92%, 58% 92%, 58% 100%, 0 100%); }
+      .right .picture { clip-path: polygon(0 0, 100% 0, 100% 100%, 42% 100%, 42% 92%, 0 92%); }
+    }
+    .left .furnished :is(.rest, .moving) { clip-path: inset(0 0.76% 0 0); }
+    .right .furnished :is(.rest, .moving) { clip-path: inset(0 0 0 0.76%); }
+    .hall {
+      position: relative;
+      top: auto;
+      bottom: auto;
+      display: flex;
+      align-items: center;
+      min-height: calc(844 * var(--u));
+      padding: calc(214 * var(--u)) 0 calc(83 * var(--u));
+    }
+    .words {
+      position: relative;
+      top: auto;
+      width: 100%;
+      padding: 0;
+      font-size: max(15px, 22 * var(--u));
+    }
+    .words::before {
+      inset: -4% -3%;
+      border-radius: 4%;
+      background: rgb(25 4 17 / 0.7);
+      box-shadow: 0 0 calc(38 * var(--u)) calc(15 * var(--u)) rgb(25 4 17 / 0.7);
+    }
+    .return {
+      --w: calc(248 * var(--u));
+      --h: calc(66 * var(--u));
+      top: calc(379 * var(--u));
+      left: calc(676 * var(--u));
+      font-size: max(15px, 23 * var(--u));
+      font-stretch: 91%;
+      box-shadow:
+        0 calc(var(--h) * 0.12) 0 #a86f00,
+        0 calc(var(--h) * 0.2) calc(var(--h) * 0.4) rgb(10 2 8 / 0.45),
+        0 0 calc(192 * var(--u)) calc(64 * var(--u)) rgb(255 186 104 / 0.54);
+      &::before {
+        content: "";
+        position: absolute;
+        inset: calc(-379 * var(--u)) calc(22 * var(--u)) 100%;
+        border-inline: max(1.5px, 2.4 * var(--u)) solid #ffcf5a;
+        box-shadow: -1px 0 0 #2a0d10, 1px 0 0 #2a0d10;
+      }
+    }
+    .rooftop {
+      .summit {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        padding: 0;
+      }
+      .hall {
+        width: calc(594 * var(--u));
+        left: calc(880 * var(--u));
+        padding: calc(115 * var(--u)) 0 calc(176 * var(--u));
+      }
+      .words { padding: 0; }
+      .cauldron {
+        position: absolute;
+        left: 0;
+        width: calc(564 * var(--u));
+        bottom: calc(128 * var(--u));
+      }
+      .bronze { width: 97%; margin-bottom: -6.9%; }
+      figcaption { font-size: max(16px, 22 * var(--u)); width: 95%; }
+      .return {
+        top: auto;
+        bottom: calc(65 * var(--u));
+        &::before { content: none; }
+      }
+    }
+  }
+}
+
+/* Follow the colour of the room down the wall. The faces of the stones catch the light. */
+.tower.project {
+  .reading {
+    position: relative;
+    padding: clamp(52px, 5.6vw, 96px) var(--gutter) clamp(64px, 6vw, 115px);
+    background:
+      linear-gradient(#13071091, #13071000 66px),
+      var(--plaster) center top / 1000px auto,
+      linear-gradient(90deg, #09031152, transparent 20% 80%, #09031152),
+      radial-gradient(ellipse at 78% 10%, color-mix(in srgb, var(--wall) 25%, var(--shade)), transparent 65%),
+      color-mix(in srgb, var(--shade) 82%, #0e0610);
+    font-size: clamp(17px, 1.78vw, 20px);
+    line-height: 1.56;
+    @media (width < 1000px), (aspect-ratio < 11/10), (height < 561px) {
+      border-top: 6px solid #b78250;
+      box-shadow: inset 0 2px #ffdc9b;
+    }
+    h2 {
+      font-size: clamp(30px, 3vw, 46px);
+      line-height: 1.07;
+      margin-bottom: 0.5em;
+      text-wrap: balance;
+    }
+  }
+  .columns, .explanation, .record {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--gap);
+  }
+  .columns {
+    max-width: 1180px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .method .extended { font-family: system-ui, sans-serif; }
+  .pattern {
+    margin-bottom: 0.75em;
+    color: var(--soft);
+    font-weight: 650;
+    font-size: 1.14em;
+    line-height: 1.28;
+    text-wrap: pretty;
+  }
+  .slab {
+    --pin: radial-gradient(circle at 36% 28%, #ffedb7, #b8823c 40%, #562508 67%, transparent 72%);
+    position: relative;
+    border-radius: 3px;
+    background:
+      var(--pin) 8px 8px / 8px 8px no-repeat,
+      var(--pin) right 8px top 8px / 8px 8px no-repeat,
+      var(--pin) left 8px bottom 8px / 8px 8px no-repeat,
+      var(--pin) right 8px bottom 8px / 8px 8px no-repeat,
+      linear-gradient(130deg, #fff7deab, #ffedc91c 60%, #ae875242),
+      var(--marble) 0 0 / 580px 460px,
+      var(--paper);
+    color: var(--carved);
+    box-shadow:
+      inset 0 3px #fff6db,
+      inset 0 -2px #ae8862,
+      inset 2px 0 #fff4d9,
+      inset -2px 0 #bf9f77,
+      0 5px #926948,
+      0 7px #4a2e20,
+      0 14px 20px #15030b52;
+    padding: clamp(21px, 2.2vw, 36px);
+    line-height: 1.43;
+    font-size: clamp(16px, 1.6vw, 19px);
+    :focus-visible { outline-color: var(--carved); }
+  }
+  .facts dl > div + div, .findings > div + div {
+    border-top: 1px solid #976e4e;
+    box-shadow: inset 0 1px #fcf0d1;
+    padding-top: 0.95em;
+    margin-top: 0.95em;
+  }
+  .facts dt, .related p:first-child {
+    font-weight: 740;
+    font-size: max(15px, 0.86em);
+    color: var(--chisel);
+    margin-bottom: 0.24em;
+  }
+  .poster {
+    font-size: max(16px, 0.9em);
+    img {
+      width: 100%;
+      height: auto;
+      border: 4px solid #b5854d;
+      box-shadow: 0 0 0 2px #ffdf99, 0 8px 15px #1909156b;
+    }
+    figcaption { margin-top: 1em; }
+    a { display: inline-block; padding: 3px 0; }
+  }
+  .related {
+    h2 { font-size: 1.42em; font-stretch: 104%; }
+    a, span {
+      display: inline-block;
+      margin-top: 0.95em;
+      color: var(--carved);
+      font-weight: 700;
+    }
+    a {
+      text-decoration: underline 2px var(--chisel);
+      text-underline-offset: 0.23em;
+      &:hover { color: var(--chisel); }
+    }
+  }
+  .findings {
+    font-variant-numeric: tabular-nums;
+    dt { font-weight: 670; }
+    dd, strong { display: block; }
+    strong {
+      margin: 0.18em 0 0.25em;
+      font-weight: 780;
+      letter-spacing: -0.035em;
+      font-size: 1.55em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+  }
+  .flow {
+    ol {
+      list-style: none;
+      display: grid;
+      align-items: stretch;
+      justify-content: center;
+      gap: 40px;
+      padding: 0;
+    }
+    li {
+      position: relative;
+      display: grid;
+      align-content: center;
+      padding: 0.8em;
+      border: 2px solid var(--chisel);
+      text-align: center;
+      font-size: max(15px, 0.91em);
+      &:nth-child(2) { background: #fff5d5; }
+      &:nth-child(n+4) { border-style: dashed; }
+      span { color: #513326; }
+      svg {
+        position: absolute;
+        top: -30px;
+        left: calc(50% - 17px);
+        transform: rotate(90deg);
+      }
+    }
+    figcaption { padding-top: 1.3em; }
+  }
+  .departure {
+    /* Dim the brightest stars behind the links. */
+    --veil: #210b1cb3;
+    --glow: #873150;
+    display: grid;
+    justify-items: center;
+    padding: clamp(52px, 5vw, 84px) 16px;
+    gap: 22px;
+    text-align: center;
+    font-size: clamp(16px, 1.4vw, 21px);
+    border-top: 6px solid #b78250;
+    box-shadow: inset 0 2px #ffdc9b, inset 0 8px 22px #13030c;
+    .next-project {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 0.6em;
+      color: var(--soft);
+      strong {
+        font-weight: 770;
+        font-size: clamp(27px, 6.7vw, 66px);
+        letter-spacing: -0.038em;
+        font-stretch: 112%;
+        line-height: 1.07;
+        color: var(--ink);
+      }
+      &:hover strong { color: var(--sun); }
+    }
+    .cabin {
+      position: relative;
+      --w: min(292px, 87vw);
+      --h: 54px;
+    }
+    .directory { font-weight: 640; }
+  }
+}
+
+@media (min-width: 840px) {
+  .tower.project {
+    .columns {
+      grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+      column-gap: clamp(36px, 5vw, 82px);
+      grid-template-rows: auto 1fr;
+    }
+    .record { grid-area: 1 / 2 / 3 / 3; }
+    .explanation { grid-area: 2 / 1; }
+    #evaluation, .pipeline { grid-column: 1 / -1; }
+    .findings > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr);
+      gap: 3%;
+      align-items: baseline;
+      dd {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+        align-items: baseline;
+        gap: 4%;
+      }
+      strong { font-size: clamp(24px, 2vw, 34px); }
+    }
+  }
+}
+
+@media (min-width: 1080px) {
+  .tower.project .flow {
+    ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    li {
+      padding: 0.72em 0.38em;
+      overflow-wrap: anywhere;
+      svg {
+        left: -39px;
+        top: calc(50% - 8px);
+        transform: none;
+      }
+    }
+  }
+}

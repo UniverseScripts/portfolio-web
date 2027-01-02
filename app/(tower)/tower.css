@@ -1462,7 +1462,7 @@ html.drawn .tower :is(.still, .rest) {
 /* The first still fills the viewport. Keep the floor sizes and descriptions, but leave
  * their pictures to native lazy loading after the first scroll. Anchors and print skip this. */
 @media screen {
-  html.still.before-scroll .tower .floor :is(.picture, .rest) {
+  html.still.before-scroll .tower .floors .floor :is(.picture, .rest) {
     display: none;
   }
 }
@@ -1608,7 +1608,7 @@ html:is(.paused, .still) .tower .pause {
   html.tall .tower .floors {
     --hold: 38svh;
   }
-  html.drawn.tall:not(.past) .tower .words {
+  html.drawn.tall:not(.past) .tower .floors .words {
     opacity: 0;
   }
 }

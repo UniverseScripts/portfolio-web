@@ -1,6 +1,7 @@
 // Alodi's prize, as it moves: four sparks fly from the star, and each lights one band of the cauldron.
 import { clamp, ease, part, type Box, type Point } from "./kit";
 import { disc, halo, lit, star, type Pen } from "./pen";
+import type { Room } from "./rooms/room";
 
 /** The part of the world that its picture shows, seen from the middle of its foot. */
 export const PRIZE_BOX: Box = { x: -140, y: -210, w: 280, h: 230 };
@@ -11,6 +12,24 @@ const SPARK = { first: 3.1, apart: 0.17, flight: 0.56 };
 const lands = (i: number) => SPARK.first + i * SPARK.apart + SPARK.flight;
 /** When the last band burns. */
 export const PRIZE_DONE = lands(3) + 0.3;
+
+/** On Alodi's page the visitor is already on the roof. Start with the first spark. */
+export async function rooftop(src: string): Promise<Room> {
+  const sheet = new Image();
+  sheet.src = src;
+  await sheet.decode();
+  const cell = { w: sheet.naturalWidth / 5, h: sheet.naturalHeight };
+  return {
+    settles: PRIZE_DONE - SPARK.first,
+    move(o, t) {
+      o.save();
+      o.translate(-PRIZE_BOX.x, -PRIZE_BOX.y);
+      drawPrize(o, sheet, cell, SPARK.first + t);
+      drawSparks(o, SPARK.first + t, [111, -197], [49, -201], [0, -180], 0.7);
+      o.restore();
+    },
+  };
+}
 
 /** The prize at the second `t`, its foot at the origin. `sheet` holds five pictures in a row. */
 export function drawPrize(o: Pen, sheet: CanvasImageSource, cell: { w: number; h: number }, t: number) {

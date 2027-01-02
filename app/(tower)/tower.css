@@ -1499,7 +1499,10 @@ html.past .tower .hero {
   opacity: 0;
   pointer-events: none;
 }
-html.away .tower .stones,
+html.away .tower .roof[aria-busy] .go {
+  cursor: progress;
+}
+html.away .tower .roof:not([aria-busy]) .stones,
 html.past .tower .stage :is(.stones, .draw, .far) {
   visibility: hidden;
 }

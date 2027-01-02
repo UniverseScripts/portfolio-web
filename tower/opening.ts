@@ -259,7 +259,7 @@ export function drawOpening(o: Pen, s: Stage, pictures: Pictures, { t, p, life, 
 
   const prize = prizeAt(s, p);
   inWorld(() => {
-    if (p > 0) drawTower(o, c, pictures, dots, p);
+    if (p > 0 && pictures.tower) drawTower(o, c, pictures, dots, p);
     o.translate(prize.x, prize.y);
     o.scale(prize.size, prize.size);
     if (pictures.prize) drawPrize(o, pictures.prize.sheet, pictures.prize.cell, t < DONE ? t : DONE + life);

@@ -9,19 +9,9 @@ import { cameraAt, carvedAt, DONE, drawOpening, liftAt, namesAt, planetsAt, WAY,
 import { setFamily } from "./pen";
 import { boxOf, cutOf, FLOOR, LIFT, PHONE, SHAFT, SMALL, WIDTH } from "./places";
 import { ride } from "./ride";
-import { architecture } from "./rooms/architecture";
-import { evidence } from "./rooms/evidence";
-import { inference } from "./rooms/inference";
-import { middle } from "./rooms/middle";
-import { operations } from "./rooms/operations";
-import { retrieval } from "./rooms/retrieval";
 import type { Facts, Room } from "./rooms/room";
-import { services } from "./rooms/services";
-import { traffic } from "./rooms/traffic";
 import { WORD } from "./word";
 
-/** from the first floor to the last */
-const ROOMS: readonly Room[] = [architecture, services, traffic, evidence, retrieval, inference, operations, middle];
 const FACTS: Facts = { example: EXAMPLE };
 /** Where a floor looks different from the tower, the page appears on top of it, and then the tower goes: how much of the
  * way each of the two takes. Where they look the same, one takes over from the other at once. */
@@ -79,12 +69,20 @@ export function start(leave: AbortSignal) {
     end.signal.addEventListener("abort", () => middle.disconnect());
   };
   const move = (wanted: boolean) => {
+    // Falling back shortens the opening. End this run, including any ride to a coordinate
+    // on the old page, before handing control to the still page and its Play button.
+    const active = new AbortController();
+    leave.addEventListener("abort", () => active.abort(), { signal: active.signal });
+    const fallback = () => {
+      active.abort();
+      still();
+    };
     try {
-      play(leave, { root, sections, onPause, mark, name, still, wanted });
+      play(active.signal, { root, sections, onPause, mark, name, still: fallback, wanted });
     } catch (error) {
       root.classList.remove("tall", "late", "drawn", "paused");
       root.classList.add("still");
-      still();
+      fallback();
       throw error;
     }
   };
@@ -138,6 +136,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
   let y = -1;
   let past = false;
   let board = -1;
+  let destination: HTMLElement | undefined;
   let changed = true;
   let over = false;
 
@@ -190,17 +189,35 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     add(firstTwo[0].currentSrc, { ...cut, y: cut.y - band * high, h: high }, [0, shadow, 1, 1 - shadow]);
     if (places.look === "tower") add(firstTwo[1].currentSrc, { ...cut, y: cut.y + FLOOR });
   };
-  /** The camera dives into the first two floors. Nobody sees them before the opening is over or the visitor sets off. */
+  /** The roof is already on the page. The overview and the two landing pictures are for the ride. */
   let fetched = false;
+  let drawings: readonly Room[] = [];
   const fetchFloors = () => {
+    if (fetched || !begun || over || leave.aborted) return;
     fetched = true;
-    for (const picture of places.look === "tower" ? firstTwo : firstTwo.slice(0, 1)) {
+    load(PICTURES.tower.src).then((picture) => {
+      if (leave.aborted || over) return;
+      pictures.tower = {
+        picture,
+        from: { x: 0, y: 0, w: picture.width, h: picture.height },
+        world: { x: 0, w: WIDTH, ...SMALL },
+      };
+      redraw();
+    }, surrender);
+    import("./rooms/floors").then((module) => {
+      if (leave.aborted || over) return;
+      drawings = module.drawings;
+      sharpen();
+      wake();
+    }, surrender);
+    for (const picture of firstTwo) {
       picture.addEventListener("load", redraw, listen);
       picture.loading = "eager";
     }
   };
   /** The first room as the camera sees it: nothing has moved yet. */
   const furnish = () => {
+    if (!drawings.length) return;
     const { x, w, h } = boxOf(1);
     const box = { x, y: FLOOR, w, h };
     pictures.room = sprite(box, Math.min(2, places.stage.floor.z * dots), (c) => {
@@ -209,7 +226,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       c.clip();
       c.translate(box.x, box.y);
       const [since, now] = paused ? AT_REST : BEFORE;
-      architecture.move(c, since, now, FACTS);
+      drawings[0].move(c, since, now, FACTS);
     });
     pictures.dark = !paused;
   };
@@ -220,10 +237,11 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     const moving = section.querySelector<HTMLCanvasElement>('[data-t="moving"]')!;
     const picture = section.querySelector("img")!;
     picture.addEventListener("load", () => wake(), { signal: leave });
-    return { section, i, room: ROOMS[i], box: boxOf(i + 1), picture, canvas: moving, o: moving.getContext("2d")!, since: -1, waits: 0, fresh: true };
+    return { section, i, box: boxOf(i + 1), picture, canvas: moving, o: moving.getContext("2d")!, since: -1, waits: 0, fresh: true };
   });
   /** Lights a room when enough of it can be seen, and draws it. Says whether something in it is still on its way. */
   const visit = (dt: number) => {
+    if (!drawings.length) return false;
     let busy = false;
     const inTower = places.look === "tower";
     for (const r of rooms) {
@@ -240,7 +258,8 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       } else if (r.since >= 0 && !paused) r.since += dt;
       r.waits += dt;
       const runs = !paused && r.since >= 0;
-      const settles = runs && r.since < r.room.settles;
+      const room = drawings[r.i];
+      const settles = runs && r.since < room.settles;
       busy ||= settles;
       if (!r.fresh && !settles && !(runs && r.waits > PACE.resting)) continue;
       const z = r.canvas.width / r.box.w;
@@ -249,7 +268,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       r.o.setTransform(z, 0, 0, z, 0, 0);
       const clock = Math.max(0, r.since);
       const [since, now] = paused ? AT_REST : [clock, clock];
-      r.room.move(r.o, since, now, FACTS);
+      room.move(r.o, since, now, FACTS);
       r.fresh = false;
       r.waits = 0;
     }
@@ -309,7 +328,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
         : [];
     parts.go.style.maskImage = holes.join(",");
   };
-  const follow = (p: number) => {
+  const follow = (p: number, waiting: boolean) => {
     const { stage: s, roof, look } = places;
     const c = cameraAt(s, p);
     const k = c.z / s.roof.z;
@@ -317,8 +336,9 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       [parts.words, wordsAt(p)],
       [carved, carvedAt(p)],
     ] as const) {
-      e.style.opacity = String(clear);
-      e.style.pointerEvents = clear < 0.5 ? "none" : "";
+      // Keep the introduction and its links readable for the whole wait.
+      e.style.opacity = waiting ? "1" : String(clear);
+      e.style.pointerEvents = !waiting && clear < 0.5 ? "none" : "";
     }
     // what is written on the roof goes where the roof goes
     const at = (x: number, y: number) => `translate(${x}px, ${y}px) scale(${k})`;
@@ -357,7 +377,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     if (!tower) lift.style.setProperty("--y", `${floors[i].top - floors[0].top + landing(i)}px`);
     if (i === board) return;
     board = i;
-    if (i < 7) rooms[i + 1].picture.loading = "eager";
+    if (i > 0 && i < 7) rooms[i + 1].picture.loading = "eager";
     // further down there is nothing but the visitor's own letter
     const last = i === 7;
     lift.href = last ? sections[i].querySelector<HTMLAnchorElement>('a[href^="mailto:"]')!.href : `#${sections[i + 1].id}`;
@@ -377,13 +397,14 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     const { w, h } = places.stage;
     dots = Math.max(1, Math.min(devicePixelRatio, sharpness, Math.sqrt(4.2e6 / (w * h))));
     resize(canvas, w, h, dots);
+    changed = true;
+    if (!drawings.length) return;
     for (const r of rooms) {
       const zoom = places.unit * (places.look === "tower" ? 1 : cutOf(r.i + 1).z);
       resize(r.canvas, r.box.w * zoom, r.box.h * zoom, Math.max(1, Math.min(devicePixelRatio, sharpness)));
       r.fresh = true;
     }
     furnish();
-    changed = true;
   };
   /** Shows the same part of the same floor as before, after everything has moved: on a turned phone, or when the long way of
    * the opening comes or goes above the visitor's head. */
@@ -420,14 +441,18 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
   });
   /** This computer can't do it, or something broke: still pictures, at the same place of the page. */
   const surrender = () => {
-    if (over) return;
+    if (over || leave.aborted) return;
     over = true;
     const old = root.classList.contains("tall") ? measure(parts) : undefined;
     const seen = scrollY;
+    parts.roof.removeAttribute("aria-busy");
     root.classList.remove("tall", "late", "drawn", "past", "away", "near", "paused");
     root.classList.add("still");
     for (const e of [parts.words, carved, parts.go, far, whole, parts.floors, canvas]) e.removeAttribute("style");
-    if (old) {
+    if (destination) {
+      destination.scrollIntoView();
+      destination.focus({ preventScroll: true });
+    } else if (old) {
       places = measure(parts);
       keepPlace(old, seen);
     }
@@ -449,17 +474,23 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     const moved = now !== y;
     const turned = moved || changed;
     y = now;
-    const way = p();
+    const progress = p();
     const playing = t < DONE;
     past = y >= places.end * (places.stage.lands + (places.look === "tower" ? 0 : COMES + GOES)) - 0.5;
+    if (progress > 0) fetchFloors();
+    // Start the departure on the real roof. Wait only at the point where the camera would
+    // reveal the rest of the tower. Scrolling straight to a room never has to wait.
+    const waiting = !pictures.tower && progress > 0 && !past;
+    const way = waiting ? Math.min(progress, WAY.pull[0]) : progress;
     if (!paused) life += dt;
     if (playing) t = paused ? DONE : Math.min(DONE, t + dt * (way > 0.02 ? 3 : 1));
-    if (!fetched && (way > 0 || t === DONE)) fetchFloors();
     if (turned) {
+      if (waiting) parts.roof.setAttribute("aria-busy", "true");
+      else parts.roof.removeAttribute("aria-busy");
       root.classList.toggle("past", past);
       root.classList.toggle("away", way > 0 && !past);
       root.classList.toggle("near", way > WAY.dive);
-      follow(way);
+      follow(way, waiting);
       arrive();
       if (way < WAY.dive) leaveRooms();
     }
@@ -509,6 +540,8 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
   // ------------------------------------------------ what the visitor does
 
   const travel = async (i: number, jump: boolean) => {
+    if (i >= 0) fetchFloors();
+    destination = sections[i];
     const to = i < 0 ? 0 : places.floors[i].top - places.rest;
     history.pushState(null, "", i < 0 ? location.pathname : `#${sections[i].id}`);
     let arrived = true;
@@ -520,6 +553,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
       const way = Math.abs(to - scrollY) / places.floors[0].height;
       if (arrived && way > 0.001) arrived = await ride(to, Math.min(2.2, 0.65 + 0.38 * way), "glide", leave);
     }
+    destination = undefined;
     if (arrived && i >= 0) sections[i].focus({ preventScroll: true });
   };
   const listen = { signal: leave };
@@ -527,7 +561,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     "click",
     (e) => {
       const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-      if (over || !link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!begun || over || !link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const id = link.hash.slice(1);
       const i = sections.findIndex((s) => s.id === id);
       if (i < 0 && id !== "top") return;
@@ -599,7 +633,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     wake();
   };
   Promise.all([load(PICTURES.planets.src), load(PICTURES.prize.src)]).then(([planets, prize]) => {
-    if (leave.aborted) return;
+    if (leave.aborted || over) return;
     // Either the visitor pressed Play on the page without motion, or this took so long that the page went on without it. The
     // opening gets its way back where nobody notices: at the top, or above the head of somebody who is on a floor.
     const old = root.classList.contains("tall") ? undefined : measure(parts);
@@ -616,18 +650,6 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     sizes.observe(parts.stage);
     sizes.observe(parts.floors);
     leave.addEventListener("abort", () => sizes.disconnect());
-    // the rest can wait until the first picture stands
-    const later = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300));
-    later(() => {
-      load(PICTURES.tower.src).then((picture) => {
-        pictures.tower = {
-          picture,
-          from: { x: 0, y: 0, w: picture.width, h: picture.height },
-          world: { x: 0, w: WIDTH, ...SMALL },
-        };
-        redraw();
-      }, surrender);
-    });
     stones.addEventListener("load", redraw, listen);
     document.fonts.ready.then(() => !leave.aborted && !over && settle(paused));
   }, surrender);

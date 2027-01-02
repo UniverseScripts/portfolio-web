@@ -1,26 +1,10 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import { projectsById } from "@/content/projects";
 import { measured, type Floor, type Way } from "@/content/tower";
 import { PICTURES } from "@/content/tower-pictures";
 import { boxOf, cutOf, isRight } from "@/tower/places";
 import { Picture } from "./Picture";
-
-/** Inside the site without a second loading of the page where that's possible. */
-function To({ href, children }: { href: string; children: React.ReactNode }) {
-  if (href.startsWith("/") && !href.includes(".")) {
-    return (
-      <Link href={href} prefetch={false}>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <a href={href} rel={href.startsWith("http") ? "me noopener" : undefined}>
-      {children}
-    </a>
-  );
-}
+import { To } from "./To";
 
 function Ways({ ways }: { ways: readonly Way[] }) {
   if (ways.length === 1) {

@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import { allCertifications, credentialNoun } from "@/content/certifications";
 import { projectsById } from "@/content/projects";
 import { first } from "@/content/tower";
 import { PICTURES } from "@/content/tower-pictures";
 import type { CertificationSchema } from "@/content/types";
+import { To } from "./To";
 
 const LOOK = {
   "--school": `url(${PICTURES.school.src})`,
@@ -58,13 +58,13 @@ function Tablet({ id, title, rows, children }: { id: string; title: string; rows
       <ul>
         {rows.map(({ href, title, from, kind, date }) => (
           <li key={href}>
-            <Link href={href} prefetch={false}>
+            <To href={href}>
               <b>{title}</b>
               <span>{from}</span>
               <span>
                 <i>{kind.charAt(0).toUpperCase() + kind.slice(1)}</i>, <time dateTime={date}>{day(date)}</time>
               </span>
-            </Link>
+            </To>
           </li>
         ))}
       </ul>

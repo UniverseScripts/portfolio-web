@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import { projectsById } from "@/content/projects";
 import { first, floors } from "@/content/tower";
 import { PICTURES } from "@/content/tower-pictures";
@@ -11,6 +10,7 @@ import { Engine } from "./Engine";
 import { FloorSection } from "./FloorSection";
 import { Footer } from "./Footer";
 import { Picture } from "./Picture";
+import { To } from "./To";
 
 const url = (name: keyof typeof PICTURES) => `url(${PICTURES[name].src})`;
 const SKY = {
@@ -82,9 +82,9 @@ export function Tower() {
                 <p className="start">
                   <span>Start with</span>
                   {first.start.map((id) => (
-                    <Link key={id} href={projectsById[id].contentFunnelRoute} prefetch={false}>
+                    <To key={id} href={projectsById[id].contentFunnelRoute}>
                       {projectsById[id].title}
-                    </Link>
+                    </To>
                   ))}
                 </p>
               </div>
@@ -101,9 +101,9 @@ export function Tower() {
                 />
                 <div className="carved" data-t="carved">
                   <p className="plinth">
-                    <Link href={prize.contentFunnelRoute} prefetch={false}>
+                    <To href={prize.contentFunnelRoute}>
                       {prize.title}
-                    </Link>{" "}
+                    </To>{" "}
                     <span>{first.prize.place}</span>
                   </p>
                   <p className="stone">
@@ -123,9 +123,9 @@ export function Tower() {
             </div>
             <nav className="whole" data-t="whole" aria-label="The whole tower">
               <div className="see" data-t="see">
-                <Link className="top" style={beside(0, 620)} href={prize.contentFunnelRoute} prefetch={false}>
+                <To className="top" style={beside(0, 620)} href={prize.contentFunnelRoute}>
                   {prize.title}, {first.prize.place}
-                </Link>
+                </To>
                 {floors.map(({ id }, i) => (
                   <a key={id} style={beside(i + 1, 92)} href={`#${id}`}>
                     {WORD[i].name}

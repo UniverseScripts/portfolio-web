@@ -5,13 +5,19 @@ const STAR = Array.from({ length: 16 }, (_, i) => {
   return `${(Math.sin(a) * r).toFixed(3)},${(-Math.cos(a) * r).toFixed(3)}`;
 }).join(" ");
 
+export function CabinStar() {
+  return (
+    <svg className="emblem" viewBox="-1 -1 2 2" aria-hidden="true">
+      <polygon points={STAR} />
+    </svg>
+  );
+}
+
 /** What the lift looks like: a yellow button with the star on it. */
 export function Cabin({ label, next }: { label: string; next?: string }) {
   return (
     <>
-      <svg className="emblem" viewBox="-1 -1 2 2" aria-hidden="true">
-        <polygon points={STAR} />
-      </svg>
+      <CabinStar />
       <span className="sign" data-t="sign">
         {label}
       </span>

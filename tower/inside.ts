@@ -1,6 +1,7 @@
 // The pages inside the tower. One or two pictures move there, and on the About page a star follows the thread. Whatever is
 // missing or too slow leaves the page as it is without motion: still pictures, and a thread that shines all the way.
 import { EXAMPLE } from "@/content/tower-facts";
+import { directory } from "./directory";
 import { exhibits } from "./gallery";
 import { clamp, mix } from "./kit";
 import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember, watchMotion } from "./motion";
@@ -173,6 +174,8 @@ export function start(leave: AbortSignal) {
   const pauses = [...document.querySelectorAll<HTMLElement>('[data-t="pause"]')];
   const story = document.querySelector<HTMLElement>('[data-t="story"]');
   const thread = story ? follow(story) : undefined;
+  const stops = document.querySelector<HTMLElement>('[data-t="stops"]');
+  const lift = stops ? directory(stops, leave) : undefined;
   const rooms: Moving[] = [...document.querySelectorAll<HTMLCanvasElement>('[data-t="moving"]')].map((canvas) => ({
     canvas,
     o: canvas.getContext("2d")!,
@@ -201,6 +204,7 @@ export function start(leave: AbortSignal) {
   const shape = () => {
     high = innerHeight;
     thread?.measure();
+    lift?.measure();
     for (const r of rooms) {
       const box = r.canvas.getBoundingClientRect();
       r.top = box.top + scrollY;
@@ -262,6 +266,7 @@ export function start(leave: AbortSignal) {
     changed = false;
     let busy = visit(dt);
     drew = busy;
+    if (turned && mode === "plays") lift?.aim();
     if (thread && mode === "plays") {
       if (turned) thread.aim(y, high);
       busy = thread.step(dt) || busy;

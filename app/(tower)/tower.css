@@ -16,7 +16,8 @@
 }
 html {
   /* whatever gets the focus must not hide behind the bar */
-  scroll-padding-top: 70px;
+  --focus-top: 70px;
+  scroll-padding-top: var(--focus-top);
   /* when the opening comes or goes, tower/engine.ts keeps the visitor's place itself */
   overflow-anchor: none;
   background: #1d0716;

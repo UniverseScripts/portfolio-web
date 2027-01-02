@@ -172,10 +172,14 @@ body {
     }
     .pages a,
     .me {
-      padding: 10px 0;
+      padding: 7px 0;
       &:hover {
         color: var(--sun);
       }
+    }
+    .pages a:focus-visible,
+    .me:focus-visible {
+      outline-offset: 0;
     }
     .extra,
     .keys {
@@ -837,13 +841,27 @@ body {
   }
 }
 
-/* The fixed bar cannot scroll sideways. Reserve space for the whole Pause button and its focus ring. */
-@media (width < 370px) {
+/* With extra letter spacing the name can take two lines. Keep every action and its focus ring in the bar. */
+@media (width < 430px) {
+  .tower .bar .me {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 5px;
+    margin-left: -5px;
+    font-size: 16px;
+    white-space: normal;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+}
+@media (width < 380px) {
   .tower .bar {
     padding-inline: 8px;
     gap: 6px;
     .pages {
-      gap: 7px;
+      gap: 8px;
     }
   }
 }

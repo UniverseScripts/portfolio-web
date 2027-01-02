@@ -867,6 +867,9 @@ body {
     .pages {
       gap: 8px;
     }
+    .pause:focus-visible {
+      outline-offset: 1px;
+    }
   }
 }
 

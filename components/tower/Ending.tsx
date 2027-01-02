@@ -9,6 +9,7 @@ const LOOK = { "--stars-small": `url(${PICTURES["stars-small"].src})`, "--stars-
 export function Ending({ title, lift, ways }: { title?: string; lift: Way; ways: readonly Way[] }) {
   return (
     <nav className="ending" aria-label={title ?? "Where to go from here"} style={LOOK}>
+      <i className="backdrop" aria-hidden="true" />
       {title && <h2>{title}</h2>}
       <To className="cabin" href={lift.href}>
         <Cabin label={lift.text} />

@@ -1,17 +1,37 @@
 /* Inside the tower: every page that one reaches from the lift. */
 
+.tower.page .row {
+  font-size: clamp(15px, 1.65vw, 16px);
+}
+
+/* Let the browser wait for the wall and the night sky. Only the paint is deferred, never text or layout. */
+.tower .backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content-visibility: auto;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
 /* ------------------------------------------------ the school room: two wax tablets on a bench. --k is one unit of its painted
  * wall, which is 1600 wide and stands on the floor. */
 .tower .school {
   --k: 1px;
   position: relative;
+  isolation: isolate;
   overflow: clip;
   padding: calc(34px + var(--bar)) max(16px, 50vw - 612 * var(--k)) calc(144 * var(--k));
   /* above its picture the wall goes on in one colour */
-  background:
-    linear-gradient(#4a2230, #4a223000) 50% calc(100% - 1180 * var(--k)) / 100% calc(320 * var(--k)) no-repeat,
-    var(--school) 50% 100% / calc(1600 * var(--k)) auto no-repeat,
-    #4a2230;
+  background: #4a2230;
+  .backdrop::before {
+    background:
+      linear-gradient(#4a2230, #4a223000) 50% calc(100% - 1180 * var(--k)) / 100% calc(320 * var(--k)) no-repeat,
+      var(--school) 50% 100% / calc(1600 * var(--k)) auto no-repeat;
+  }
   .intro {
     max-width: 30em;
     font-size: clamp(15.5px, 20 * var(--k), 26px);
@@ -26,7 +46,7 @@
     border-top: 2px solid #b27a3e;
     padding-top: 12px;
     color: var(--soft);
-    font-size: 0.93em;
+    font-size: max(15px, 0.93em);
   }
 }
 .tower .tabula {
@@ -63,7 +83,7 @@
   h3 {
     margin: 0 4px;
     color: #e2b877;
-    font-size: 0.84em;
+    font-size: max(15px, 0.84em);
     font-weight: 650;
   }
   ul {
@@ -93,7 +113,7 @@
   span {
     display: block;
     color: #d6bb97;
-    font-size: 0.8em;
+    font-size: max(15px, 0.8em);
   }
   i {
     color: #f6e4c4;
@@ -157,6 +177,9 @@
     bottom: 16%;
   }
   /* where the next row will be written */
+  .tower .tablet:last-child {
+    padding-bottom: calc(54 * var(--k));
+  }
   .tower .tablet .stylus {
     display: block;
     position: absolute;
@@ -173,16 +196,19 @@
 }
 .tower .ending {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 24px;
   padding: 62px 18px 66px;
-  background:
-    linear-gradient(rgb(12 2 8 / 0.7), rgb(12 2 8 / 0) 70px),
-    var(--stars-small) 50% 0 / 760px 700px,
-    var(--stars-big) 50% 30% / 1130px 980px,
-    #2a0e22;
+  background: #2a0e22;
+  .backdrop::before {
+    background:
+      linear-gradient(rgb(12 2 8 / 0.7), rgb(12 2 8 / 0) 70px),
+      var(--stars-small) 50% 0 / 760px 700px,
+      var(--stars-big) 50% 30% / 1130px 980px;
+  }
   font-size: clamp(16px, 1.3vw, 23px);
   text-align: center;
   h2 {
@@ -217,7 +243,7 @@
   small {
     display: block;
     color: #e9d6c0;
-    font-size: 0.8em;
+    font-size: max(15px, 0.8em);
     font-weight: 450;
   }
 }

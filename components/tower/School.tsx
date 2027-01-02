@@ -78,6 +78,7 @@ export function School() {
   const sun = PICTURES["school-sun"];
   return (
     <section className="school" id="certificates" aria-labelledby="school-title" style={LOOK}>
+      <i className="backdrop" aria-hidden="true" />
       <div className="intro">
         <h2 id="school-title">Courses, prizes, honours.</h2>
         <p>
@@ -97,11 +98,12 @@ export function School() {
           height={sun.height}
           alt="Evening light on the wall of a schoolroom, and in it the shadow of a statue: Athena with helmet, spear and shield. On her hand stands a small winged goddess of victory."
           decoding="async"
+          loading="lazy"
         />
         <Tablet id="courses" title="Courses and programmes" rows={COURSES} />
         <Tablet id="honours" title="Competitions and honours" rows={HONOURS}>
           {/* eslint-disable-next-line @next/next/no-img-element -- painted, see scripts/paint */}
-          <img className="stylus" src={PICTURES.stylus.src} width={PICTURES.stylus.width} height={PICTURES.stylus.height} alt="" />
+          <img className="stylus" src={PICTURES.stylus.src} width={PICTURES.stylus.width} height={PICTURES.stylus.height} alt="" loading="lazy" />
         </Tablet>
       </div>
     </section>

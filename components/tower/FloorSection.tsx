@@ -48,13 +48,16 @@ export function FloorSection({ floor: { id, words }, n }: { floor: Floor; n: 1 |
       aria-labelledby={`${id}-title`}
       data-t="floor"
     >
-      <Picture
-        className="picture"
-        wide={[`floor-${n}`, `floor-${n}-large`]}
-        phone={`phone-${n}`}
-        phoneSize="min(100vw, max(390px, 58.7vh))"
-        alt={words.picture}
-      />
+      {/* Keep the description in the accessibility tree while the picture waits below the fold. */}
+      <div className="mural" role="img" aria-label={words.picture}>
+        <Picture
+          className="picture"
+          wide={[`floor-${n}`, `floor-${n}-large`]}
+          phone={`phone-${n}`}
+          phoneSize="min(100vw, max(390px, 58.7vh))"
+          alt={words.picture}
+        />
+      </div>
       <div className="room" style={place}>
         {/* Painted, see scripts/paint: what moves here, at rest. For everybody without motion. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

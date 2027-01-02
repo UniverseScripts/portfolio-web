@@ -489,10 +489,14 @@ body {
       min-height: calc(100svh - var(--bar));
     }
   }
-  .picture {
+  .mural {
     width: calc(390 * var(--p));
     height: calc(400 * var(--p));
     margin: 0 auto;
+  }
+  .picture {
+    width: 100%;
+    height: 100%;
   }
   .room {
     position: absolute;
@@ -1254,7 +1258,7 @@ body {
         content: none;
       }
     }
-    .picture {
+    .mural {
       width: 100%;
       height: 100%;
     }
@@ -1451,6 +1455,13 @@ html.tall.near .tower .floors {
 html.tall:not(.still) .tower :is(.still, .rest),
 html.drawn .tower :is(.still, .rest) {
   display: none;
+}
+/* The first still fills the viewport. Keep the floor sizes and descriptions, but leave
+ * their pictures to native lazy loading after the first scroll. Anchors and print skip this. */
+@media screen {
+  html.still.before-scroll .tower .floor :is(.picture, .rest) {
+    display: none;
+  }
 }
 html.ready .tower .pause {
   display: flex;

@@ -15,7 +15,8 @@ export const metadata: Metadata = { title: "The lift", robots: { index: false } 
 const BEFORE = `(function(h,m){try{m=sessionStorage.getItem("motion")}catch(e){}
 if(m?m!=="still":!matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("tall");m==="off"&&h.classList.add("paused");
 setTimeout(function(){if(!h.classList.contains("drawn")){h.classList.add("still","late");scrollY||h.classList.remove("tall")}},6000)}
-else h.classList.add("still")})(document.documentElement)`;
+else{h.classList.add("still");if(!scrollY&&!location.hash){
+h.classList.add("before-scroll");addEventListener("scroll",function(){h.classList.remove("before-scroll")},{once:true})}}})(document.documentElement)`;
 
 export default function TowerLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

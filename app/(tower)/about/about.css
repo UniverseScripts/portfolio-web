@@ -221,6 +221,14 @@
     font-size: max(15px, 0.93em);
   }
 }
+/* Stretch one soft edge around each stone. The narrow centre strip paints the four sides.
+ * The shadows stay outside the marble, without a fresh blur when a tile scrolls into view. */
+.tower .tag span,
+.tower .slab,
+.tower .frame::before {
+  --shade: 10px 34px 52px;
+  border-image: radial-gradient(closest-side, #0c020880, #0c02084d 37%, #0c020814 70%, #0c020800) 49.9% / var(--shade) / var(--shade);
+}
 /* a small tile with the date on it. It hangs on the thread */
 .tower .tag {
   position: relative;
@@ -233,11 +241,11 @@
     background:
       linear-gradient(rgb(255 250 235 / 0.7), rgb(255 250 235 / 0.1) 30%, rgb(86 58 36 / 0.3)),
       var(--marble) -120px -80px / 620px auto;
+    --shade: 6px 20px 30px;
     box-shadow:
       inset 0 2px 0 #fffaf0,
       inset 0 -2px 0 rgb(74 46 28 / 0.5),
-      0 3px 4px rgb(12 2 8 / 0.5),
-      0 12px 22px rgb(12 2 8 / 0.5);
+      0 3px 0 rgb(12 2 8 / 0.25);
     color: var(--carved);
     font-weight: 700;
     line-height: 1.25;
@@ -264,8 +272,7 @@
   box-shadow:
     inset 0 2px 0 #fffdf6,
     inset 0 -3px 0 #97795a,
-    0 3px 5px rgb(12 2 8 / 0.5),
-    0 20px 34px rgb(12 2 8 / 0.55);
+    0 3px 0 rgb(12 2 8 / 0.3);
   color: var(--carved);
   b {
     font-weight: 750;
@@ -341,6 +348,8 @@
   list-style: none;
   line-height: 1.28;
   .slab {
+    /* Its shadow ends in the gap between the tiles. */
+    --shade: 6px 13px 14px;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -387,17 +396,25 @@
   background: #e9dcc4;
   box-shadow:
     0 0 0 1px #2c1408,
-    0 4px 6px rgb(12 2 8 / 0.5),
-    0 22px 34px rgb(12 2 8 / 0.55);
+    0 4px 0 rgb(12 2 8 / 0.33);
   img {
     width: 100%;
     height: auto;
+  }
+  /* Paint beyond the 9px bronze frame without widening the link's scrollable area. */
+  &::before {
+    --shade: 8px 16px 20px;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image-outset: 17px 25px 29px;
+    pointer-events: none;
   }
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    box-shadow: inset 0 5px 10px rgb(20 6 4 / 0.55);
+    background: linear-gradient(#14060470, #14060400 10px);
   }
   &:hover {
     border-color: #ffd58f #b87a3a #8a5222 #e3ae67;
@@ -550,7 +567,7 @@
         width: 2px;
         height: calc(38 * var(--k));
         background: #c58f45;
-        box-shadow: 4px 4px 4px rgb(12 2 8 / 0.5);
+        box-shadow: 3px 3px 0 rgb(12 2 8 / 0.3);
       }
       span::before {
         left: 15%;

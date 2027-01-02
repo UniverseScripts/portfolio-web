@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { allCertifications, credentialNoun } from "@/content/certifications";
+import { certificateDate, courseRecords, credentialNoun, honourRecords } from "@/content/certifications";
 import { projectsById } from "@/content/projects";
 import { first } from "@/content/tower";
 import { PICTURES } from "@/content/tower-pictures";
@@ -11,13 +11,6 @@ const LOOK = {
   "--tablet": `url(${PICTURES.tablet.src})`,
   "--binding": `url(${PICTURES.binding.src})`,
 } as CSSProperties;
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** "2026-09-16" → "16 Sep 2026" */
-const day = (date: string) => {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-};
 
 interface Row {
   href: string;
@@ -35,12 +28,11 @@ const row = ({ id, title, authority, kind, date }: CertificationSchema): Row => 
   kind: credentialNoun[kind],
   date,
 });
-const learned = new Set<CertificationSchema["kind"]>(["programme", "completion", "foundational"]);
 const newestFirst = (rows: Row[]) => rows.sort((a, b) => b.date.localeCompare(a.date));
 
-const COURSES = newestFirst(allCertifications.filter((c) => learned.has(c.kind)).map(row));
+const COURSES = courseRecords.map(row);
 const HONOURS = newestFirst([
-  ...allCertifications.filter((c) => !learned.has(c.kind)).map(row),
+  ...honourRecords.map(row),
   // there is no certificate for it, so the row leads to the project
   {
     href: projectsById[first.prize.project].contentFunnelRoute,
@@ -62,7 +54,7 @@ function Tablet({ id, title, rows, children }: { id: string; title: string; rows
               <b>{title}</b>
               <span>{from}</span>
               <span>
-                <i>{kind.charAt(0).toUpperCase() + kind.slice(1)}</i>, <time dateTime={date}>{day(date)}</time>
+                <i>{kind.charAt(0).toUpperCase() + kind.slice(1)}</i>, <time dateTime={date}>{certificateDate(date)}</time>
               </span>
             </To>
           </li>

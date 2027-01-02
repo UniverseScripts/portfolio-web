@@ -16,6 +16,9 @@ export type ProjectIdentifier =
   | "lexvi"
   | "shiftlock";
 export type CertificationIdentifier =
+  | "cs50x"
+  | "aws-cloud-quest-generative-ai-practitioner"
+  | "aws-cloud-quest-generative-ai-architect"
   | "nvidia-ai-open-hackathon"
   | "vercel-nextjs-approuter"
   | "deeplearning-ai-genai-llm"

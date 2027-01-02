@@ -4,6 +4,22 @@ import { CertificationSchema } from "../types";
 
 export const certifications = [
   {
+    id: "aws-cloud-quest-generative-ai-architect",
+    title: "AWS Cloud Quest: Generative AI Architect",
+    authority: "AWS Training & Certification",
+    date: "2026-12-09",
+    kind: "completion",
+    verificationUrl: "https://www.credly.com/badges/34e21f75-79a5-48a4-a4be-1d49fec8d763/public_url"
+  },
+  {
+    id: "aws-cloud-quest-generative-ai-practitioner",
+    title: "AWS Cloud Quest: Generative AI Practitioner",
+    authority: "AWS Training & Certification",
+    date: "2026-10-28",
+    kind: "completion",
+    verificationUrl: "https://www.credly.com/badges/bbf31895-fcdf-446f-98f0-1eb989f75ae4/public_url"
+  },
+  {
     id: "flyrank-backend-ai-engineering",
     title: "Backend AI Engineering",
     authority: "FlyRank AI Internship Program",
@@ -51,6 +67,14 @@ export const certifications = [
     date: "2025-12-03",
     kind: "foundational",
     note: "A foundational certificate, not cloud experience."
+  },
+  {
+    id: "cs50x",
+    title: "CS50x: CS50's Introduction to Computer Science",
+    authority: "HarvardX via edX",
+    date: "2025-12-01",
+    kind: "completion",
+    verificationUrl: "https://courses.edx.org/certificates/42aa9bdf21cb4bb6b6c2cd2ea7b82978"
   },
   {
     id: "uts-dean-list-2026",

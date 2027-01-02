@@ -25,6 +25,19 @@ export const certificateRegistry: Record<string, CertificationSchema | undefined
 
 export const allCertifications: CertificationSchema[] = [...certifications];
 
+// Follow the tablets from top to bottom. The extra Alodi entry links to a project.
+const courses = new Set<CredentialKind>(["programme", "completion", "foundational"]);
+const dated = [...allCertifications].sort((a, b) => b.date.localeCompare(a.date));
+export const courseRecords = dated.filter((c) => courses.has(c.kind));
+export const honourRecords = dated.filter((c) => !courses.has(c.kind));
+export const schoolOrder = [...courseRecords, ...honourRecords];
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function certificateDate(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 /**
  * What to call each kind of credential in prose, metadata and alt text.
  *

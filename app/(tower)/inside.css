@@ -70,7 +70,7 @@
     margin-left: calc(-520 * var(--light));
   }
 }
-.tower .tablet {
+.tower :is(.tablet, .leaf) {
   position: relative;
   z-index: 1;
   --edge: clamp(20px, 33 * var(--k), 46px);
@@ -82,6 +82,10 @@
     0 2px 5px rgb(16 2 8 / 0.7),
     0 18px 34px rgb(16 2 8 / 0.5);
   color: #f6e4c4;
+}
+.tower .tablet {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: clamp(15.5px, 19 * var(--k), 25px);
   line-height: 1.26;
   h3 {
@@ -131,8 +135,8 @@
   }
 }
 /* two bronze rings hold them together */
-.tower .tablet + .tablet::before,
-.tower .tablet + .tablet::after {
+.tower .tabula > :last-child::before,
+.tower .tabula > :last-child::after {
   content: "";
   position: absolute;
   z-index: 2;
@@ -142,8 +146,9 @@
   height: 27px;
   background: var(--binding) 0 0 / 100% 100%;
   transform: rotate(90deg);
+  pointer-events: none;
 }
-.tower .tablet + .tablet::after {
+.tower .tabula > :last-child::after {
   left: auto;
   right: 22%;
 }
@@ -167,15 +172,15 @@
       margin: 0;
     }
   }
-  .tower .tablet + .tablet::before,
-  .tower .tablet + .tablet::after {
+  .tower .tabula > :last-child::before,
+  .tower .tabula > :last-child::after {
     left: calc(-1 * var(--edge) - 46 * var(--k));
     top: 16%;
     width: calc(72 * var(--k));
     height: calc(42 * var(--k));
     transform: none;
   }
-  .tower .tablet + .tablet::after {
+  .tower .tabula > :last-child::after {
     top: auto;
     right: auto;
     bottom: 16%;
@@ -183,6 +188,7 @@
   /* where the next row will be written */
   .tower .tablet:last-child {
     padding-bottom: calc(54 * var(--k));
+    li a { padding-block: 1em; }
   }
   .tower .tablet .stylus {
     display: block;

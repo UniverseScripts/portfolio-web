@@ -1,147 +1,119 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { CertificationSchema } from "@/content/types";
-import { credentialNoun } from "@/content/certifications";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { To } from "@/components/tower/To";
+import type { CertificationSchema } from "@/content/types";
 
 interface CertificateViewerProps {
   cert: CertificationSchema;
+  size: { width: number; height: number };
 }
 
-export function CertificateViewer({ cert }: CertificateViewerProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [imageError, setImageError] = useState(false);
+export function CertificateViewer({ cert, size }: CertificateViewerProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const [scan, setScan] = useState<"closed" | "loading" | "ready" | "unavailable">("closed");
+  const [zoom, setZoom] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const original = `/static/certificates/${cert.id}.png`;
+  const preview = `/static/certificates/preview/${cert.id}.avif`;
+  const alt = `Scan of ${cert.title} issued by ${cert.authority}`;
 
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  // A cached failure or a blocked image can precede React's error listener.
+  function checkPreview(image: HTMLImageElement | null) {
+    if (image?.complete && !image.naturalWidth) setPreviewFailed(true);
+  }
 
-  /*
-   * Modal focus management.
-   *
-   * Escape and the scroll lock were already here; everything else was missing, and
-   * the gap was not cosmetic. Focus never entered the dialog, so a keyboard user who
-   * opened it and pressed Tab walked into the page behind an overlay they could not
-   * scroll — and on close, React unmounted the focused button and the browser reset
-   * focus to <body>, dumping the reader at the top of the document every single time.
-   */
-  useEffect(() => {
-    if (!isExpanded) return;
+  // The ordinary link still opens the original without scripts or in a new tab.
+  function expand(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.current?.showModal) return;
+    event.preventDefault();
+    dialog.current.showModal();
+    setScan("loading");
+  }
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    // Captured now, not read in cleanup: by then the ref may point elsewhere.
-    const trigger = triggerRef.current;
-
-    const focusables = () =>
-      Array.from(
-        dialogRef.current?.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ) ?? [],
-      );
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsExpanded(false);
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const items = focusables();
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-    focusables()[0]?.focus();
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-      // Put the reader back where they were, not at the top of the page.
-      (trigger ?? previouslyFocused)?.focus();
-    };
-  }, [isExpanded]);
-
-  const imagePath = `/static/certificates/${cert.id}.png`;
-
-  const scan = (isModal: boolean) =>
-    imageError ? (
-      /*
-       * Explicit failure state. This deliberately does NOT draw a certificate: anything
-       * credential-shaped that no issuer produced is a fabricated artifact (rule 7).
-       * A missing image must look missing.
-       */
-      <div className="flex aspect-[1.414/1] w-full flex-col items-center justify-center gap-2 px-6 text-center">
-        <span className="font-cond text-[15px] font-medium text-ink-2">Image unavailable</span>
-        <p className="m-0 font-cond text-[14px] text-ink-2">
-          The scan for this {credentialNoun[cert.kind]} could not be loaded. Expected at {imagePath}.
-        </p>
-      </div>
-    ) : (
-      // The scan is the evidence, so it is never cropped — thumbnail or expanded.
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={imagePath}
-        alt={`Scan of the ${cert.title} issued by ${cert.authority}`}
-        className={`block w-full object-contain ${isModal ? "max-h-[80vh]" : ""}`}
-        onError={() => setImageError(true)}
-      />
-    );
+  function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab") return;
+    const items = event.currentTarget.querySelectorAll<HTMLElement>("button, [tabindex='0']");
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
 
   return (
-    <>
-      <figure className="m-0">
-        {/* A real <button>. Its accessible name starts with its visible text (2.5.3). */}
-        <button
-          type="button"
-          ref={triggerRef}
-          onClick={() => setIsExpanded(true)}
-          className="block w-full cursor-zoom-in card p-3 text-left transition-shadow hover:shadow-md hover:ring-1 hover:ring-rule-strong"
-          aria-label={`Expand the scan of the ${cert.title}`}
-          aria-haspopup="dialog"
-        >
-          {scan(false)}
-        </button>
-        <figcaption className="mt-2 flex flex-wrap justify-between gap-2 font-cond text-[14px] text-ink-2">
-          <span>{cert.authority} · issued {cert.date}</span>
-          <span aria-hidden="true">Select the scan to expand it</span>
-        </figcaption>
-      </figure>
-
-      {isExpanded && (
-        <div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${cert.title} — full scan`}
-          className="animate-fadeIn fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4"
-          onClick={() => setIsExpanded(false)}
-        >
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsExpanded(false);
-            }}
-            className="absolute right-5 top-5 z-50 rounded-[3px] bg-sheet px-3 py-1.5 font-cond text-[15px] text-ink hover:bg-paper focus-visible:outline-sheet"
-          >
-            Close
-          </button>
-          <div
-            className="animate-scaleIn relative max-h-[88vh] w-full max-w-5xl overflow-y-auto rounded-card bg-sheet p-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {scan(true)}
-          </div>
+    <figure className="scan leaf">
+      <To
+        ref={trigger}
+        className="scan-frame"
+        href={original}
+        onClick={expand}
+        aria-label={`Expand scan of ${cert.title}`}
+        aria-haspopup="dialog"
+      >
+        {previewFailed ? (
+          <span className="unavailable">Image unavailable</span>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- a pre-sized view of the uncropped scan
+          <img ref={checkPreview} src={preview} {...size} alt={alt} onError={() => setPreviewFailed(true)} />
+        )}
+        <span className="expand">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6M7 10h6m-3-3v6" />
+          </svg>
+          Expand scan
+        </span>
+      </To>
+      <dialog
+        ref={dialog}
+        className="scan-dialog"
+        aria-label={`Full scan of ${cert.title}`}
+        aria-modal="true"
+        onKeyDown={keepFocus}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+        onClose={() => {
+          setScan("closed");
+          setZoom(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}
+      >
+        <div className="scan-tools">
+          <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+          {scan === "ready" && (
+            <button type="button" onClick={() => setZoom(!zoom)}>{zoom ? "Fit to window" : "Zoom in"}</button>
+          )}
         </div>
-      )}
-    </>
+        {scan === "unavailable" && (
+          <p className="unavailable" role="status">Image unavailable</p>
+        )}
+        {(scan === "loading" || scan === "ready") && (
+          <div
+            className="scan-view"
+            data-zoom={zoom || undefined}
+            tabIndex={zoom ? 0 : undefined}
+            role="region"
+            aria-label="Certificate scan"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) dialog.current?.close();
+            }}
+          >
+            {scan === "loading" && <span role="status">Loading scan…</span>}
+            {/* eslint-disable-next-line @next/next/no-img-element -- fetch the original only after activation */}
+            <img
+              src={original}
+              alt={alt}
+              hidden={scan === "loading"}
+              onLoad={() => setScan("ready")}
+              onError={() => setScan("unavailable")}
+            />
+          </div>
+        )}
+      </dialog>
+    </figure>
   );
 }

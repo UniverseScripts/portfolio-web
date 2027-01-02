@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { allCertifications, credentialNoun } from "@/content/certifications";
 
 /**
@@ -26,7 +25,7 @@ export function CredentialTable() {
           return (
             <tr key={cert.id} className="border-t border-rule align-top max-sm:block max-sm:py-3">
               <th scope="row" className={`font-medium ${cell}`}>
-                <Link href={`/certificates/${cert.id}/`}>{cert.title}</Link>
+                <a href={`/certificates/${cert.id}/`}>{cert.title}</a>
               </th>
               <td className={`text-[15.5px] text-ink-2 ${cell}`}>{cert.authority}</td>
               <td className={`font-cond text-[15px] ${cell}`}>{kind.charAt(0).toUpperCase() + kind.slice(1)}</td>

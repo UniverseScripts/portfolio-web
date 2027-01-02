@@ -711,7 +711,7 @@ body {
     }
     :focus-visible {
       outline-color: var(--carved);
-      outline-offset: -7px;
+      outline-offset: -4px;
     }
   }
 
@@ -833,6 +833,17 @@ body {
       .close {
         display: none;
       }
+    }
+  }
+}
+
+/* The fixed bar cannot scroll sideways. Reserve space for the whole Pause button and its focus ring. */
+@media (width < 370px) {
+  .tower .bar {
+    padding-inline: 8px;
+    gap: 6px;
+    .pages {
+      gap: 7px;
     }
   }
 }

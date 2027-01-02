@@ -38,6 +38,10 @@
   }
   h2 {
     font-size: clamp(30px, 54 * var(--k), 72px);
+    overflow-wrap: anywhere;
+    @media (width < 400px) {
+      font-stretch: 95%;
+    }
   }
   .intro p {
     margin-top: 14px;

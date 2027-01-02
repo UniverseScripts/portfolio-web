@@ -5,10 +5,12 @@ import { disc } from "../../tower/pen";
 import { drawPrize, PRIZE_BOX } from "../../tower/prize";
 import { SHEET } from "../../tower/word";
 import { EXAMPLE } from "../../content/tower-facts";
+import { MAZE_BOX, paintBigMaze, paintBigMazeThread, paintClew, paintPlaster, paintSky as paintAboutSky, paintTrophy, PLASTER_BOX, SHELF_BOX, SKY_BOX, THREAD_BOX } from "./about";
 import { paintBall, paintLatin, paintSheet } from "./planets";
 import { paintPrizeSheet } from "./prize";
 import { CLOUDS, paintClouds, paintFarPlanet, paintStars } from "./sky";
 import { marble } from "./materials";
+import { paintRing as paintBinding, paintSchoolWall, paintStylus, paintSun, paintTablet, RING_BOX, STYLUS_BOX, SUN_BOX, TABLET, WALL_BOX } from "./school";
 import { paintFloor, paintFoot, paintPhoneRoof, paintRoof } from "./tower";
 import { room as architecture } from "./rooms/architecture";
 import { room as services } from "./rooms/services";
@@ -147,6 +149,20 @@ PICTURES.marble = {
   solid: true,
   paint: (o) => marble(o, 0, 0, SLAB.w, SLAB.h, 23, { c: "#d9c8a9", l: "#d9c8a9", d: "#d3c1a1" }),
 };
+/** The About page: the labyrinth around the portrait, and the school room. */
+Object.assign(PICTURES, {
+  "about-sky": { box: SKY_BOX, scale: 1, quality: 45, solid: true, paint: paintAboutSky },
+  maze: { box: MAZE_BOX, scale: 1.4, quality: 52, paint: paintBigMaze },
+  "maze-rest": { box: THREAD_BOX, scale: 1.4, quality: 50, paint: paintBigMazeThread },
+  plaster: { box: PLASTER_BOX, scale: 1, quality: 45, paint: paintPlaster },
+  clew: { box: SHELF_BOX, scale: 2, quality: 58, paint: paintClew },
+  trophy: { box: SHELF_BOX, scale: 2, quality: 58, paint: (o) => paintTrophy(o, paintLitPrize) },
+  school: { box: WALL_BOX, scale: 1.25, quality: 52, solid: true, paint: paintSchoolWall },
+  "school-sun": { box: SUN_BOX, scale: 1, quality: 55, paint: paintSun },
+  tablet: { box: { x: 0, y: 0, w: TABLET.size, h: TABLET.size }, scale: 2, quality: 60, paint: paintTablet },
+  binding: { box: RING_BOX, scale: 2, quality: 60, paint: paintBinding },
+  stylus: { box: STYLUS_BOX, scale: 2, quality: 60, paint: paintStylus },
+});
 const ROOF = { x: 0, y: 714, w: WIDTH, h: FLOOR - 714 };
 for (const [size, scale, quality] of [
   ["", 1, 60],

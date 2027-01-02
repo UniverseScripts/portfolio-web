@@ -1,6 +1,7 @@
 // Floor 8: the middle of the labyrinth. A golden thread walks the whole way in, and there stands the one who lives in the
 // middle: Asterios, "the starry one". The way is the old Cretan one with eight walls: it has no junctions.
-import { clamp, ease, grow, mix, part, trail, type Point } from "../kit";
+import { clamp, ease, grow, mix, part, trail } from "../kit";
+import { labyrinth } from "../labyrinth";
 import { disc, halo, line, lit, star, TAU, type Pen } from "../pen";
 import { MIDDLE } from "../places";
 import type { Room } from "./room";
@@ -8,60 +9,8 @@ import type { Room } from "./room";
 /** How wide the way is, and how big the round place in the middle. */
 export const PATH = 22;
 export const HALL = 147;
-/** The middle of ring `k`, counted from outside. */
-const radius = (k: number) => HALL + (8 - k) * PATH;
-/** The bronze rim. */
-export const RIM = radius(0.5);
-
-/** The way from the door to the middle, seen from the middle. */
-export const WAY: readonly Point[] = (() => {
-  const way: Point[] = [];
-  const put = (x: number, y: number) => {
-    const last = way[way.length - 1];
-    if (!last || Math.hypot(-x - last[0], -y - last[1]) > 0.8) way.push([-x, -y]);
-  };
-  const polar = (r: number, a: number): Point => [r * Math.sin(a), r * Math.cos(a)];
-  const open = (r: number) => Math.asin((2 * PATH) / r);
-  const side = { A: -open(radius(1.5)), B: -open(radius(5.5)), C: open(radius(2.5)), D: open(radius(6.5)) };
-  const around = (k: number, from: number, to: number) => {
-    const end = from < to ? to - TAU : to + TAU;
-    for (let i = 0; i <= 420; i++) put(...polar(radius(k), mix(from, end, i / 420)));
-  };
-  const turn = (at: keyof typeof side, a: number, b: number, begin = 0) => {
-    const th = side[at];
-    const rho = Math.abs(radius(a) - radius(b)) / 2;
-    const [cx, cy] = polar((radius(a) + radius(b)) / 2, th);
-    const out = [Math.sin(th), Math.cos(th)];
-    const d = th > 0 ? 1 : -1;
-    const along = [-Math.cos(th) * d, Math.sin(th) * d];
-    const sign = radius(a) > radius(b) ? 1 : -1;
-    for (let i = Math.round(begin * 60); i <= 60; i++) {
-      const q = (i / 60) * Math.PI;
-      const [c, s] = [Math.cos(q) * rho * sign, Math.sin(q) * rho];
-      put(cx + out[0] * c + along[0] * s, cy + out[1] * c + along[1] * s);
-    }
-  };
-  const [cx, cy] = polar(radius(1.5), side.A);
-  const [sin, cos] = [Math.sin(side.A), Math.cos(side.A)];
-  for (let s = 26; s >= 0; s -= 2) put(cx + cos * 1.5 * PATH + sin * s, cy - sin * 1.5 * PATH + cos * s);
-  turn("A", 0, 3, 0.5);
-  around(3, side.A, side.C);
-  turn("C", 3, 2);
-  around(2, side.C, side.A);
-  turn("A", 2, 1);
-  around(1, side.A, side.C);
-  turn("C", 1, 4);
-  around(4, side.C, side.B);
-  turn("B", 4, 7);
-  around(7, side.B, side.D);
-  turn("D", 7, 6);
-  around(6, side.D, side.B);
-  turn("B", 6, 5);
-  around(5, side.B, side.D);
-  turn("D", 5, 8);
-  for (let i = 1; i <= 30; i++) put(...polar(HALL * (1 - (0.45 * i) / 30), side.D + (0.5 * i) / 30));
-  return way;
-})();
+/** The way from the door to the middle, and the bronze rim. */
+export const { way: WAY, rim: RIM } = labyrinth({ path: PATH, hall: HALL });
 const THREAD = trail(WAY);
 const AROUND = { x: -MIDDLE.r, y: -MIDDLE.r, w: 2 * MIDDLE.r, h: 2 * MIDDLE.r };
 /** When the thread is in the middle. */

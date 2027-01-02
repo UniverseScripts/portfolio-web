@@ -1,0 +1,128 @@
+/* The golden thread of the About page. It comes out of the labyrinth, goes around bronze pegs, and ends in a ball.
+ *
+ * --g is one unit of the big labyrinth, so that the thread is as thick below it as in it. A piece of the thread is a .line:
+ * it comes in at --from, goes along the wall to --to, and then down. --way says to which side: -1 left, 1 right. */
+.tower .thread {
+  position: absolute;
+  z-index: 1;
+  --lit: 1;
+  border-radius: 9px;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    will-change: transform;
+  }
+  &.down,
+  &.out {
+    width: var(--gold);
+    margin-left: calc(var(--gold) / -2);
+    background: linear-gradient(90deg, #2f1a07 12%, #80591c 14% 86%, #2f1a07 88%);
+    box-shadow: calc(5 * var(--g)) calc(6 * var(--g)) calc(7 * var(--g)) rgb(12 2 8 / 0.6);
+    &::after {
+      background: linear-gradient(90deg, #6d4104 12%, #ffc22e 14% 26%, #fff3c4 28% 50%, #ffc22e 52% 86%, #6d4104 88%);
+      box-shadow: 0 0 calc(24 * var(--g)) calc(4 * var(--g)) rgb(255 170 40 / 0.26);
+      transform: scaleY(var(--lit));
+      transform-origin: 50% 0;
+    }
+  }
+  &.along {
+    height: var(--gold);
+    margin-top: calc(var(--gold) / -2);
+    background: linear-gradient(#2f1a07 12%, #80591c 14% 86%, #2f1a07 88%);
+    box-shadow: calc(5 * var(--g)) calc(6 * var(--g)) calc(7 * var(--g)) rgb(12 2 8 / 0.6);
+    &::after {
+      background: linear-gradient(#6d4104 12%, #ffc22e 14% 20%, #fff3c4 22% 44%, #ffc22e 46% 86%, #6d4104 88%);
+      box-shadow: 0 0 calc(24 * var(--g)) calc(4 * var(--g)) rgb(255 170 40 / 0.26);
+      transform: scaleX(var(--lit));
+      transform-origin: calc(50% - 50% * var(--way)) 50%;
+    }
+  }
+}
+.tower .line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* to the middle of the thread */
+  --bend: calc(19 * var(--g));
+  .along {
+    top: 0;
+    left: calc(min(var(--from), var(--to)) + var(--bend));
+    width: calc(max(var(--from), var(--to)) - min(var(--from), var(--to)) - 2 * var(--bend));
+  }
+  .down {
+    left: var(--to);
+    top: var(--bend);
+    bottom: var(--bend);
+  }
+  /* a quarter of a circle: as it stands here, from the right and then down */
+  .turn {
+    position: absolute;
+    z-index: 1;
+    width: calc(var(--bend) + var(--gold) / 2);
+    height: calc(var(--bend) + var(--gold) / 2);
+    background: var(--turn) 0 0 / 100% 100%;
+    &.in {
+      left: calc(var(--from) - var(--gold) / 2);
+      bottom: calc(100% - var(--gold) / 2);
+      transform-origin: calc(var(--gold) / 2) 50%;
+      scale: var(--way) -1;
+    }
+    &.off {
+      left: calc(var(--to) - var(--gold) / 2);
+      top: calc(var(--gold) / -2);
+      transform-origin: calc(var(--gold) / 2) 50%;
+      scale: calc(-1 * var(--way)) 1;
+    }
+  }
+  .peg {
+    position: absolute;
+    z-index: 2;
+    width: calc(34 * var(--g));
+    height: calc(34 * var(--g));
+    margin: calc(-17 * var(--g));
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 38% 32%, #fff6da 0 7%, #fff0 20%),
+      radial-gradient(circle at 42% 38%, #f0c078, #c98a45 42%, #6b3c17 78%, #3c1e0b);
+    box-shadow:
+      0 0 0 1px #2c1408,
+      calc(5 * var(--g)) calc(8 * var(--g)) calc(9 * var(--g)) rgb(12 2 8 / 0.7);
+    &.in {
+      left: calc(var(--from) + var(--bend) * var(--way));
+      top: calc(-1 * var(--bend));
+    }
+    &.off {
+      left: calc(var(--to) - var(--bend) * var(--way));
+      top: var(--bend);
+    }
+  }
+}
+/* until the star has come by */
+html.drawn:not(.paused) .tower .story [data-t="leg"] {
+  &:not(.begun) .turn.in,
+  &:not(.turned) .turn.off {
+    filter: brightness(0.48) saturate(0.8);
+  }
+}
+.tower .walker {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+  svg {
+    position: absolute;
+    width: calc(60 * var(--g));
+    min-width: 34px;
+    translate: -50% -50%;
+    filter: drop-shadow(0 0 7px rgb(255 190 70 / 0.9));
+  }
+  html.drawn:not(.paused) & {
+    display: block;
+  }
+}

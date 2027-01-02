@@ -44,7 +44,7 @@ const beside = (floor: number, y: number) => ({ top: `${(((floor * FLOOR + y - S
 export function Tower() {
   const prize = projectsById[first.prize.project];
   return (
-    <div className="tower" style={SKY} id="top">
+    <div className="tower ride" style={SKY} id="top">
       <a className="skip" href="#architecture">
         Skip to the first floor
       </a>

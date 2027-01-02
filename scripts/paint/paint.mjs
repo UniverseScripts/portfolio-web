@@ -15,6 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { PHOTOS } from "./photos.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const LIST = path.join(ROOT, "content/tower-pictures.ts");
@@ -110,6 +111,21 @@ export async function browser(url) {
   return { ask, ready, close, send: (method, params) => send(method, params, sessionId), problems };
 }
 
+const wanted = (name) => !only || only.some((o) => name === o || name.startsWith(o + "-"));
+/** Saves a picture under a name that its content gives it. */
+const save = (name, bytes, { width, height }, end) => {
+  const file = trying ? `${name}.${end}` : `${name}.${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}.${end}`;
+  fs.writeFileSync(path.join(out, file), bytes);
+  console.log(`${name.padEnd(16)} ${width} × ${height}  ${Math.round(bytes.length / 1024)} KB`);
+  return { src: `/tower/${file}`, width, height };
+};
+async function shrink({ from, cut, width, quality }) {
+  const picture = sharp(path.join(ROOT, from)).flatten({ background: "#fff" });
+  if (cut) picture.extract(cut);
+  const { data, info } = await picture.resize({ width, withoutEnlargement: true }).avif({ quality, effort: 6, chromaSubsampling: "4:4:4" }).toBuffer({ resolveWithObject: true });
+  return [data, info];
+}
+
 async function main() {
   const server = await serve();
   // a canvas is painted on one thread, so four browsers share the pictures
@@ -120,22 +136,21 @@ async function main() {
   try {
     await Promise.all(painters.map((p) => p.ready()));
     fs.mkdirSync(out, { recursive: true });
-    every = await painters[0].ask("names");
-    names = every.filter((name) => !only || only.some((o) => name === o || name.startsWith(o + "-")));
-    const queue = [...names];
+    const painted = await painters[0].ask("names");
+    every = [...painted, ...Object.keys(PHOTOS)];
+    names = every.filter(wanted);
+    const queue = painted.filter(wanted);
     await Promise.all(
       painters.map(async (painter) => {
         for (let name; (name = queue.shift()); ) {
           const { width, height, quality, data } = await painter.ask(`paint(${JSON.stringify(name)})`);
           if (painter.problems.length) throw new Error(`${name}: ${painter.problems.join("\n")}`);
           const bytes = await sharp(Buffer.from(data, "base64")).avif({ quality, effort: 6, chromaSubsampling: "4:4:4" }).toBuffer();
-          const file = trying ? `${name}.avif` : `${name}.${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}.avif`;
-          fs.writeFileSync(path.join(out, file), bytes);
-          done.set(name, { src: `/tower/${file}`, width, height });
-          console.log(`${name.padEnd(16)} ${width} × ${height}  ${Math.round(bytes.length / 1024)} KB`);
+          done.set(name, save(name, bytes, { width, height }, "avif"));
         }
       }),
     );
+    for (const name of Object.keys(PHOTOS).filter(wanted)) done.set(name, save(name, ...(await shrink(PHOTOS[name])), "avif"));
   } finally {
     await Promise.all(painters.map((p) => p.close()));
     server.close();

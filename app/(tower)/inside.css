@@ -1,0 +1,223 @@
+/* Inside the tower: every page that one reaches from the lift. */
+
+/* ------------------------------------------------ the school room: two wax tablets on a bench. --k is one unit of its painted
+ * wall, which is 1600 wide and stands on the floor. */
+.tower .school {
+  --k: 1px;
+  position: relative;
+  overflow: clip;
+  padding: calc(34px + var(--bar)) max(16px, 50vw - 612 * var(--k)) calc(144 * var(--k));
+  /* above its picture the wall goes on in one colour */
+  background:
+    linear-gradient(#4a2230, #4a223000) 50% calc(100% - 1180 * var(--k)) / 100% calc(320 * var(--k)) no-repeat,
+    var(--school) 50% 100% / calc(1600 * var(--k)) auto no-repeat,
+    #4a2230;
+  .intro {
+    max-width: 30em;
+    font-size: clamp(15.5px, 20 * var(--k), 26px);
+  }
+  h2 {
+    font-size: clamp(30px, 54 * var(--k), 72px);
+  }
+  .intro p {
+    margin-top: 14px;
+  }
+  .myth {
+    border-top: 2px solid #b27a3e;
+    padding-top: 12px;
+    color: var(--soft);
+    font-size: 0.93em;
+  }
+}
+.tower .tabula {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  /* The light on the wall begins above the tablets, and Athena's hand is right over their edge: 412 of 800 units. */
+  --light: 0.5px;
+  margin-top: calc(400 * var(--light));
+  .shadow {
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    bottom: calc(100% - 388 * var(--light));
+    width: calc(1040 * var(--light));
+    height: auto;
+    margin-left: calc(-520 * var(--light));
+  }
+}
+.tower .tablet {
+  position: relative;
+  z-index: 1;
+  --edge: clamp(20px, 33 * var(--k), 46px);
+  border: var(--edge) solid #a8702f;
+  border-image: var(--tablet) 88 fill / 1 / 0 stretch;
+  border-radius: 6px;
+  padding: clamp(8px, 9 * var(--k), 14px) clamp(8px, 15 * var(--k), 22px) clamp(8px, 10 * var(--k), 16px);
+  box-shadow:
+    0 2px 5px rgb(16 2 8 / 0.7),
+    0 18px 34px rgb(16 2 8 / 0.5);
+  color: #f6e4c4;
+  font-size: clamp(15.5px, 19 * var(--k), 25px);
+  line-height: 1.26;
+  h3 {
+    margin: 0 4px;
+    color: #e2b877;
+    font-size: 0.84em;
+    font-weight: 650;
+  }
+  ul {
+    margin: 5px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    border-top: 1px solid #0f090b;
+    box-shadow: inset 0 1px 0 #5b4844;
+  }
+  li a {
+    display: block;
+    padding: 0.42em 4px 0.46em;
+    text-shadow: 0 -1px 0 #0b0607;
+    &:hover {
+      background: rgb(255 224 170 / 0.1);
+      b {
+        color: var(--sun);
+      }
+    }
+  }
+  b {
+    display: block;
+    font-weight: 680;
+  }
+  span {
+    display: block;
+    color: #d6bb97;
+    font-size: 0.8em;
+  }
+  i {
+    color: #f6e4c4;
+    font-style: normal;
+  }
+  time {
+    white-space: nowrap;
+  }
+  .stylus {
+    display: none;
+  }
+}
+/* two bronze rings hold them together */
+.tower .tablet + .tablet::before,
+.tower .tablet + .tablet::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: calc(-1 * var(--edge) - 23px);
+  left: 22%;
+  width: 46px;
+  height: 27px;
+  background: var(--binding) 0 0 / 100% 100%;
+  transform: rotate(90deg);
+}
+.tower .tablet + .tablet::after {
+  left: auto;
+  right: 22%;
+}
+
+@media (min-width: 760px) {
+  .tower .school {
+    --k: calc(100vw / 1600);
+    .intro {
+      width: calc(440 * var(--k));
+      min-height: calc(374 * var(--k));
+      padding-bottom: calc(26 * var(--k));
+    }
+  }
+  .tower .tabula {
+    grid-template-columns: 1fr 1fr;
+    gap: calc(20 * var(--k));
+    --light: var(--k);
+    margin-top: 0;
+    .shadow {
+      left: calc(50% - 240 * var(--k));
+      margin: 0;
+    }
+  }
+  .tower .tablet + .tablet::before,
+  .tower .tablet + .tablet::after {
+    left: calc(-1 * var(--edge) - 46 * var(--k));
+    top: 16%;
+    width: calc(72 * var(--k));
+    height: calc(42 * var(--k));
+    transform: none;
+  }
+  .tower .tablet + .tablet::after {
+    top: auto;
+    right: auto;
+    bottom: 16%;
+  }
+  /* where the next row will be written */
+  .tower .tablet .stylus {
+    display: block;
+    position: absolute;
+    right: calc(22 * var(--k));
+    bottom: calc(14 * var(--k));
+    width: calc(230 * var(--k));
+    height: auto;
+  }
+}
+
+/* ------------------------------------------------ the end of a page: outside again, and the lift waits */
+.tower .page main:focus {
+  outline: none;
+}
+.tower .ending {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 62px 18px 66px;
+  background:
+    linear-gradient(rgb(12 2 8 / 0.7), rgb(12 2 8 / 0) 70px),
+    var(--stars-small) 50% 0 / 760px 700px,
+    var(--stars-big) 50% 30% / 1130px 980px,
+    #2a0e22;
+  font-size: clamp(16px, 1.3vw, 23px);
+  text-align: center;
+  h2 {
+    font-size: clamp(34px, 4.4vw, 78px);
+  }
+  .cabin {
+    position: relative;
+    --w: clamp(280px, 20vw, 380px);
+    --h: clamp(54px, 4.2vw, 76px);
+    font-size: clamp(22px, 1.75vw, 32px);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 26px;
+    max-width: 46em;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 650;
+  }
+  a:not(.cabin) {
+    display: inline-block;
+    padding: 5px 0;
+    text-decoration: underline 2px var(--line);
+    text-underline-offset: 5px;
+    &:hover {
+      color: var(--sun);
+    }
+  }
+  small {
+    display: block;
+    color: #e9d6c0;
+    font-size: 0.8em;
+    font-weight: 450;
+  }
+}

@@ -4,6 +4,7 @@ import { EXAMPLE } from "@/content/tower-facts";
 import { PICTURES } from "@/content/tower-pictures";
 import { clamp, part, sprite, type Box } from "./kit";
 import { measure, type Parts, type Places } from "./measure";
+import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember } from "./motion";
 import { cameraAt, carvedAt, DONE, drawOpening, liftAt, namesAt, planetsAt, WAY, wordsAt, type Pictures, type View } from "./opening";
 import { setFamily } from "./pen";
 import { boxOf, cutOf, FLOOR, LIFT, PHONE, SHAFT, SMALL, WIDTH } from "./places";
@@ -22,16 +23,6 @@ import { WORD } from "./word";
 /** from the first floor to the last */
 const ROOMS: readonly Room[] = [architecture, services, traffic, evidence, retrieval, inference, operations, middle];
 const FACTS: Facts = { example: EXAMPLE };
-/** A room at rest, for everybody who has stopped the motion: [seconds since the arrival, clock]. */
-const AT_REST = [99, 1.2] as const;
-/** A room into which the lift hasn't come yet. */
-const BEFORE = [0, 0] as const;
-/** Seconds between two drawings. Fast screens don't need more, and while nobody scrolls, much less is enough. */
-const PACE = { moving: 0.0065, resting: 0.036 };
-/** After so many seconds without a sign of the visitor the small life rests as well. */
-const ALONE = 60;
-/** How much of a room has to be in the window before its light goes on. */
-const ENOUGH = 0.55;
 /** Where a floor looks different from the tower, the page appears on top of it, and then the tower goes: how much of the
  * way each of the two takes. Where they look the same, one takes over from the other at once. */
 const [COMES, GOES] = [0.045, 0.02];
@@ -47,15 +38,6 @@ const load = async (src: string) => {
   const file = await fetch(src);
   if (!file.ok) throw new Error(`${src}: ${file.status}`);
   return createImageBitmap(await file.blob());
-};
-/** What the visitor chose, or that this computer is too slow. For this visit only: whatever stays in a browser for longer would
- * need an explanation beside the button, or a question (read by the small script in app/(tower)/layout.tsx). */
-const remember = (motion: "on" | "off" | "still") => {
-  try {
-    sessionStorage.setItem("motion", motion);
-  } catch {
-    // private windows may refuse; then the choice lasts as long as the page
-  }
 };
 
 export function start(leave: AbortSignal) {
@@ -421,42 +403,15 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     sharpen();
   };
 
-  /** Draws less sharply if more than half of the drawings take too long, and gives up if they take far too long for a while.
-   * One slow moment doesn't count, for another program may have caused it, and nothing counts while the page still loads. */
-  const judge = (() => {
-    let times: number[] = [];
-    let strikes = 0;
-    let hints = 0;
-    /** how sharp the drawing was at first, and how long it took */
-    let first: [sharp: number, time: number] | undefined;
-    let sure = false;
-    const change = (to: number) => {
+  const judge = judging({
+    began: () => start,
+    dots: () => dots,
+    sharpen: (to) => {
       sharpness = to;
       sharpen();
-    };
-    /** `took`: the seconds from the last drawing until now */
-    return (took: number) => {
-      if (performance.now() - start < 1500) return;
-      times.push(took);
-      if (times.length < 10 || times.reduce((a, b) => a + b) < 0.7) return;
-      const usual = times.sort((a, b) => a - b)[times.length >> 1];
-      times = [];
-      strikes = usual > 1 / 24 ? strikes + 1 : 0;
-      if (strikes > 3) {
-        remember("still");
-        surrender();
-      } else if (usual < 1 / 46 || sure) hints = 0;
-      else if (!first && ++hints < 2) return;
-      else if (dots > 1) {
-        first ??= [dots, usual];
-        change(Math.max(1, dots * 0.8));
-      } else if (first && usual > 0.85 * first[1]) {
-        // It wasn't the sharpness: to save power, some phones draw 30 pictures a second, however small they are.
-        sure = true;
-        change(first[0]);
-      }
-    };
-  })();
+    },
+    surrender: () => surrender(),
+  });
   /** This computer can't do it, or something broke: still pictures, at the same place of the page. */
   const surrender = () => {
     if (over) return;

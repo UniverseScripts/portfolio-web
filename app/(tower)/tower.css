@@ -1342,14 +1342,14 @@ body {
         font-size: max(12px, 16 * var(--u));
       }
     }
-    .foot {
+    &.ride .foot {
       position: absolute;
       left: calc(50% - 764 * var(--u));
       bottom: calc(var(--rest) + 2 * var(--u));
       width: calc(1528 * var(--u));
       height: calc(62 * var(--u));
     }
-    .row {
+    &.ride .row {
       gap: 0;
       height: 100%;
       padding: 0;

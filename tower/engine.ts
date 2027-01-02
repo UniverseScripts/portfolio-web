@@ -30,6 +30,29 @@ const load = async (src: string) => {
   return createImageBitmap(await file.blob());
 };
 
+// The browser remembers a pixel offset. Record only which layout it belongs to on
+// this history entry, leaving the browser in charge of the actual reading position.
+function shortOpening(short: boolean) {
+  try {
+    if (Boolean(history.state?.shortOpening) === short) return;
+    const state = { ...history.state };
+    if (short) state.shortOpening = true;
+    else delete state.shortOpening;
+    history.replaceState(state, "");
+  } catch {
+    // A restricted browser can refuse a history update. The page itself still works.
+  }
+}
+
+// Chrome can restore the old offset again just after pageshow. A retry cancels
+// any height change pending from the previous drawing.
+function afterRestore(signal: AbortSignal, change: () => void) {
+  if (document.readyState === "complete") return change();
+  addEventListener("pageshow", () => requestAnimationFrame(() => {
+    if (!signal.aborted) change();
+  }), { signal, once: true });
+}
+
 export function start(leave: AbortSignal) {
   const root = document.documentElement;
   const sections = [...document.querySelectorAll<HTMLElement>('[data-t="floor"]')];
@@ -49,7 +72,7 @@ export function start(leave: AbortSignal) {
   /** The page without motion. Play changes it into the other one on the spot. */
   const still = () => {
     const end = new AbortController();
-    leave.addEventListener("abort", () => end.abort());
+    leave.addEventListener("abort", () => end.abort(), { signal: end.signal });
     name(false);
     const resume = () => {
       end.abort();
@@ -67,6 +90,7 @@ export function start(leave: AbortSignal) {
     });
     sections.forEach((s) => middle.observe(s));
     end.signal.addEventListener("abort", () => middle.disconnect());
+    return end.signal;
   };
   const move = (wanted: boolean) => {
     // Falling back shortens the opening. End this run, including any ride to a coordinate
@@ -75,7 +99,7 @@ export function start(leave: AbortSignal) {
     leave.addEventListener("abort", () => active.abort(), { signal: active.signal });
     const fallback = () => {
       active.abort();
-      still();
+      return still();
     };
     try {
       play(active.signal, { root, sections, onPause, mark, name, still: fallback, wanted });
@@ -98,7 +122,7 @@ interface Page {
   onPause: (then: () => void, signal: AbortSignal) => void;
   mark: (floor: number) => void;
   name: (playing: boolean) => void;
-  still: () => void;
+  still: () => AbortSignal;
   /** The visitor pressed Play on the page without motion. */
   wanted: boolean;
 }
@@ -443,20 +467,28 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
   const surrender = () => {
     if (over || leave.aborted) return;
     over = true;
-    const old = root.classList.contains("tall") ? measure(parts) : undefined;
-    const seen = scrollY;
+    const target = destination;
     parts.roof.removeAttribute("aria-busy");
-    root.classList.remove("tall", "late", "drawn", "past", "away", "near", "paused");
+    root.classList.remove("late", "drawn", "past", "away", "near", "paused");
     root.classList.add("still");
     for (const e of [parts.words, carved, parts.go, far, whole, parts.floors, canvas]) e.removeAttribute("style");
-    if (destination) {
-      destination.scrollIntoView();
-      destination.focus({ preventScroll: true });
-    } else if (old) {
-      places = measure(parts);
-      keepPlace(old, seen);
-    }
-    still();
+    // Hand both Play buttons to the still page immediately. Only the height change can wait.
+    const resting = still();
+    const shorten = () => {
+      const old = root.classList.contains("tall") ? measure(parts) : undefined;
+      const seen = scrollY;
+      root.classList.remove("tall");
+      shortOpening(true);
+      if (target) {
+        target.scrollIntoView();
+        target.focus({ preventScroll: true });
+      } else if (old) {
+        places = measure(parts);
+        keepPlace(old, seen);
+      }
+    };
+    if (scrollY && root.classList.contains("tall")) afterRestore(resting, shorten);
+    else shorten();
   };
 
   let start = 0;
@@ -632,7 +664,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     changed = true;
     wake();
   };
-  Promise.all([load(PICTURES.planets.src), load(PICTURES.prize.src)]).then(([planets, prize]) => {
+  const begin = ([planets, prize]: [ImageBitmap, ImageBitmap]) => {
     if (leave.aborted || over) return;
     // Either the visitor pressed Play on the page without motion, or this took so long that the page went on without it. The
     // opening gets its way back where nobody notices: at the top, or above the head of somebody who is on a floor.
@@ -643,6 +675,7 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     pictures.prize = { sheet: prize, cell: { w: prize.width / 5, h: prize.height } };
     root.classList.remove("still", "late");
     root.classList.add("tall", "drawn");
+    shortOpening(false);
     start = touched = performance.now();
     shape();
     if (old) keepPlace(old, seen);
@@ -652,5 +685,10 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     leave.addEventListener("abort", () => sizes.disconnect());
     stones.addEventListener("load", redraw, listen);
     document.fonts.ready.then(() => !leave.aborted && !over && settle(paused));
+  };
+  Promise.all([load(PICTURES.planets.src), load(PICTURES.prize.src)]).then((pictures) => {
+    if (leave.aborted || over) return;
+    if (!wanted && !root.classList.contains("tall")) afterRestore(leave, () => begin(pictures));
+    else begin(pictures);
   }, surrender);
 }

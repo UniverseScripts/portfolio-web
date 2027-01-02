@@ -3,7 +3,7 @@ import { who } from "@/content/about";
 import { CV } from "@/content/addresses";
 import { EMAIL, GITHUB, LINKEDIN } from "@/content/contact";
 import { PICTURES } from "@/content/tower-pictures";
-import { MAZE, MAZE_EXIT } from "@/tower/rooms/maze-facts";
+import { MAZE } from "@/tower/rooms/maze-facts";
 import { Cabin } from "./Cabin";
 import { To } from "./To";
 
@@ -11,8 +11,6 @@ const SIZE = 2 * MAZE.r;
 /** The frame for the portrait, in units of the labyrinth. */
 const FRAME = MAZE.hall - 12;
 const LOOK = {
-  "--size": SIZE,
-  "--exit": MAZE_EXIT.x.toFixed(2),
   "--frame": `${(((MAZE.r - FRAME) / SIZE) * 100).toFixed(3)}%`,
 } as CSSProperties;
 
@@ -33,7 +31,7 @@ export function Who() {
       </div>
       <i className="thread out" aria-hidden="true" />
       <div className="says">
-        <span className="line first" aria-hidden="true">
+        <span className="line door" aria-hidden="true">
           <i className="thread along" />
           <i className="thread down" />
           <i className="turn in" />
@@ -58,9 +56,11 @@ export function Who() {
           <To className="cabin" href={`mailto:${EMAIL}`}>
             <Cabin label="Email me" />
           </To>
-          <To href={LINKEDIN}>LinkedIn</To>
-          <To href={GITHUB}>GitHub</To>
-          <To href={CV}>CV (PDF)</To>
+          <span className="profiles">
+            <To href={LINKEDIN}>LinkedIn</To>
+            <To href={GITHUB}>GitHub</To>
+            <To href={CV}>CV (PDF)</To>
+          </span>
         </p>
         <p className="myth">{who.myth}</p>
       </div>

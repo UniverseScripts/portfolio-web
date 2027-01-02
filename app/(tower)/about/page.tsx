@@ -9,7 +9,7 @@ import { CV, HOME, PROJECTS } from "@/content/addresses";
 import { EMAIL, GITHUB, GUMROAD, LINKEDIN, X } from "@/content/contact";
 import { allProjects } from "@/content/projects";
 import { PICTURES } from "@/content/tower-pictures";
-import { MAZE_EXIT } from "@/tower/rooms/maze-facts";
+import { MAZE, MAZE_EXIT } from "@/tower/rooms/maze-facts";
 import "../inside.css";
 import "../thread.css";
 import "./about.css";
@@ -25,6 +25,7 @@ const TURN = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23.2 23.2"><g fill="none"><path stroke="#6d4104" stroke-width="8.4" d="M23.2 4.2a19 19 0 0 0-19 19"/><path stroke="#ffc22e" stroke-width="6.4" d="M23.2 4.2a19 19 0 0 0-19 19"/><path stroke="#fff3c4" stroke-width="2" d="M23.2 2.8A20 20 0 0 0 3.3 23.2"/></g></svg>`,
 )}")`;
 const LOOK = {
+  "--size": 2 * MAZE.r,
   "--exit": MAZE_EXIT.x.toFixed(2),
   "--turn": TURN,
   "--sky": `url(${PICTURES["about-sky"].src})`,

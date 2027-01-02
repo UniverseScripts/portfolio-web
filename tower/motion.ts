@@ -12,15 +12,52 @@ export const ALONE = 60;
 /** How much of a room has to be in the window before its light goes on. */
 export const ENOUGH = 0.55;
 
+type Motion = "on" | "off" | "still";
+
 /** What the visitor chose, or that this computer is too slow. For this visit only: whatever stays in a browser for longer would
  * need an explanation beside the button, or a question (read by the small script in app/(tower)/layout.tsx). */
-export const remember = (motion: "on" | "off" | "still") => {
+export const remember = (motion: Motion) => {
   try {
     sessionStorage.setItem("motion", motion);
   } catch {
     // private windows may refuse; then the choice lasts as long as the page
   }
 };
+
+/** Back and Forward can revive the entire page. Only apply a preference changed while it was away.
+ * Chrome can drop and reinstate a media query in its page cache. That pair of events is not a new
+ * request to reduce motion, and must not undo a visitor's explicit Play on the intervening page. */
+export function watchMotion(signal: AbortSignal, apply: (motion: Motion) => void) {
+  const read = () => {
+    try {
+      return sessionStorage.getItem("motion");
+    } catch {
+      return null;
+    }
+  };
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = media.matches;
+  let away = false;
+  let previous: string | null = null;
+  const hide = () => {
+    away = true;
+    previous = read();
+  };
+  const show = (event: PageTransitionEvent) => {
+    if (!event.persisted) return;
+    away = false;
+    const choice = read();
+    if (choice !== previous && (choice === "on" || choice === "off" || choice === "still")) apply(choice);
+  };
+  const change = () => {
+    if (away || reduced === media.matches) return;
+    reduced = media.matches;
+    if (reduced) apply("off");
+  };
+  addEventListener("pagehide", hide, { signal });
+  addEventListener("pageshow", show, { signal });
+  media.addEventListener("change", change, { signal });
+}
 
 interface Drawing {
   /** When it began, on the clock of performance.now(). Nothing counts while the page still loads. */

@@ -2,7 +2,7 @@
 // missing or too slow leaves the page as it is without motion: still pictures, and a thread that shines all the way.
 import { EXAMPLE } from "@/content/tower-facts";
 import { clamp, mix } from "./kit";
-import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember } from "./motion";
+import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember, watchMotion } from "./motion";
 import { setFamily } from "./pen";
 import type { Facts, Room } from "./rooms/room";
 
@@ -311,7 +311,10 @@ export function start(leave: AbortSignal) {
       listen,
     ),
   );
-  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => e.matches && mode === "plays" && settle("paused"), listen);
+  watchMotion(leave, (choice) => {
+    if (choice === "off" && mode !== "plays") return;
+    settle(choice === "on" ? "plays" : choice === "off" ? "paused" : "still");
+  });
   for (const sign of ["scroll", "pointermove", "pointerdown", "keydown", "focus", "pageshow"])
     addEventListener(
       sign,

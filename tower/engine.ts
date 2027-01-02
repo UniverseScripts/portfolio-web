@@ -4,7 +4,7 @@ import { EXAMPLE } from "@/content/tower-facts";
 import { PICTURES } from "@/content/tower-pictures";
 import { clamp, part, sprite, type Box } from "./kit";
 import { measure, type Parts, type Places } from "./measure";
-import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember } from "./motion";
+import { ALONE, AT_REST, BEFORE, ENOUGH, judging, PACE, remember, watchMotion } from "./motion";
 import { cameraAt, carvedAt, DONE, drawOpening, liftAt, namesAt, planetsAt, WAY, wordsAt, type Pictures, type View } from "./opening";
 import { setFamily } from "./pen";
 import { boxOf, cutOf, FLOOR, LIFT, PHONE, SHAFT, SMALL, WIDTH } from "./places";
@@ -61,11 +61,17 @@ export function start(leave: AbortSignal) {
     const end = new AbortController();
     leave.addEventListener("abort", () => end.abort());
     name(false);
-    onPause(() => {
-      remember("on");
+    const resume = () => {
       end.abort();
       move(true);
+    };
+    onPause(() => {
+      remember("on");
+      resume();
     }, end.signal);
+    watchMotion(end.signal, (choice) => {
+      if (choice === "on") resume();
+    });
     const middle = new IntersectionObserver((seen) => seen.forEach((e) => e.isIntersecting && mark(sections.indexOf(e.target as HTMLElement))), {
       rootMargin: "-50% 0px",
     });
@@ -557,7 +563,12 @@ function play(leave: AbortSignal, { root, sections, onPause, mark, name, still, 
     remember(stop ? "off" : "on");
     settle(stop);
   }, leave);
-  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => !over && e.matches && settle(true), listen);
+  watchMotion(leave, (choice) => {
+    if (over) return;
+    if (choice === "still") return surrender();
+    wanted ||= choice === "on";
+    settle(choice === "off");
+  });
   addEventListener("scroll", wake, { ...listen, passive: true });
   addEventListener("pageshow", wake, listen);
   for (const sign of ["scroll", "pointermove", "pointerdown", "keydown", "focus"])
